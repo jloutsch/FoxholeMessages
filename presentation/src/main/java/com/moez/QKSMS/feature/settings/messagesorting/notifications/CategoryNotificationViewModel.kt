@@ -26,7 +26,7 @@ import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
 import dev.octoshrimpy.quik.R
-import dev.octoshrimpy.quik.classifier.Category
+import dev.octoshrimpy.quik.feature.conversations.categoryDisplayName
 import dev.octoshrimpy.quik.util.Preferences
 import javax.inject.Inject
 import javax.inject.Named
@@ -36,7 +36,7 @@ class CategoryNotificationViewModel @Inject constructor(
     private val context: Context,
     private val prefs: Preferences
 ) : QkViewModel<CategoryNotificationView, CategoryNotificationState>(
-    CategoryNotificationState(category = category, categoryTitle = categoryTitle(context, category))
+    CategoryNotificationState(category = category, categoryTitle = categoryDisplayName(context, prefs, category))
 ) {
 
     private val notifications = prefs.categoryNotifications(category)
@@ -76,15 +76,6 @@ class CategoryNotificationViewModel @Inject constructor(
             }
 
         view.ringtoneSelectedIntent.collectIn(view.bindScope) { uri -> ringtone.set(uri) }
-    }
-
-    companion object {
-        fun categoryTitle(context: Context, category: String): String = when (category) {
-            Category.PERSONAL.name -> context.getString(R.string.message_sorting_category_personal)
-            Category.PROMOTIONAL.name -> context.getString(R.string.message_sorting_category_promotional)
-            Category.TRANSACTIONAL.name -> context.getString(R.string.message_sorting_category_transactional)
-            else -> context.getString(R.string.message_sorting_category_unclassified)
-        }
     }
 
 }

@@ -26,7 +26,9 @@ import dev.octoshrimpy.quik.common.base.QkListAdapter
 import dev.octoshrimpy.quik.databinding.SenderRuleListItemBinding
 import dev.octoshrimpy.quik.model.SenderCategoryRule
 
-class SenderRulesAdapter : QkListAdapter<SenderCategoryRule, QkBindingViewHolder<SenderRuleListItemBinding>>(itemId = { it.id }) {
+class SenderRulesAdapter(
+    private val categoryLabel: (String) -> String
+) : QkListAdapter<SenderCategoryRule, QkBindingViewHolder<SenderRuleListItemBinding>>(itemId = { it.id }) {
 
     val editRule = events<SenderCategoryRule>()
     val removeRule = events<SenderCategoryRule>()
@@ -48,7 +50,7 @@ class SenderRulesAdapter : QkListAdapter<SenderCategoryRule, QkBindingViewHolder
     override fun onBindViewHolder(holder: QkBindingViewHolder<SenderRuleListItemBinding>, position: Int) {
         val item = getItem(position)!!
         holder.binding.address.text = item.address
-        holder.binding.category.text = item.category
+        holder.binding.category.text = categoryLabel(item.category)
     }
 
 }

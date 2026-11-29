@@ -30,6 +30,9 @@ import androidx.appcompat.app.AlertDialog
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.classifier.Category
 import dev.octoshrimpy.quik.databinding.SenderRulesControllerBinding
+import dev.octoshrimpy.quik.feature.conversations.Tab
+import dev.octoshrimpy.quik.feature.conversations.categoryDisplayName
+import dev.octoshrimpy.quik.util.Preferences
 import dev.octoshrimpy.quik.injection.appComponent
 import dev.octoshrimpy.quik.model.SenderCategoryRule
 import javax.inject.Inject
@@ -40,17 +43,13 @@ class SenderRulesController :
 
     @Inject override lateinit var presenter: SenderRulesPresenter
     @Inject lateinit var context: Context
+    @Inject lateinit var prefs: Preferences
 
-    private val adapter = SenderRulesAdapter()
+    private val adapter = SenderRulesAdapter { category -> categoryDisplayName(context, prefs, category) }
     private val categorySelectedEvents = events<String>()
 
-    private val categories = Category.values()
-    private val categoryLabels = arrayOf(
-        R.string.message_sorting_category_personal,
-        R.string.message_sorting_category_promotional,
-        R.string.message_sorting_category_transactional,
-        R.string.message_sorting_category_unclassified
-    )
+    // In inbox tab order, then Unclassified (which shows in Personal).
+    private val categories = Tab.values().mapNotNull { it.category } + Category.UNCLASSIFIED.name
 
     init {
         appComponent.inject(this)
@@ -82,13 +81,14 @@ class SenderRulesController :
     override fun categorySelected(): Flow<String> = categorySelectedEvents
 
     override fun showEditDialog(rule: SenderCategoryRule) {
-        val checkedIndex = categories.indexOfFirst { it.name == rule.category }.coerceAtLeast(0)
-        val labels: Array<CharSequence> = categoryLabels.map<Int, CharSequence> { context.getString(it) }.toTypedArray()
+        val checkedIndex = categories.indexOf(rule.category).coerceAtLeast(0)
+        val labels: Array<CharSequence> =
+            categories.map { categoryDisplayName(context, prefs, it) }.toTypedArray()
 
         AlertDialog.Builder(activity!!)
             .setTitle(rule.address)
             .setSingleChoiceItems(labels, checkedIndex, DialogInterface.OnClickListener { dialog, which ->
-                categorySelectedEvents.tryEmit(categories[which].name)
+                categorySelectedEvents.tryEmit(categories[which])
                 dialog.dismiss()
             })
             .setNegativeButton(R.string.button_cancel) { _, _ -> }

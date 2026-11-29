@@ -27,5 +27,7 @@ data class MessageSortingState(
     val otpRetentionId: Int = 0,
     val otpNotificationSizeSummary: String = "",
     val otpNotificationSizeId: Int = 0,
-    val sortStatus: SortStatus = SortStatus.Idle
+    val sortStatus: SortStatus = SortStatus.Idle,
+    /** Each category's name for its notification settings row, as its inbox tab is named. */
+    val notificationTitles: Map<String, String> = emptyMap()
 )

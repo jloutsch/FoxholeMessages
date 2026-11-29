@@ -34,6 +34,14 @@ fun Tab.displayName(context: Context, prefs: Preferences): String =
     prefs.tabTitle(name).get().takeIf { it.isNotBlank() } ?: context.getString(titleRes)
 
 /**
+ * A stored category's name as the inbox shows it: its tab's name. Unclassified has no tab of its
+ * own (it shows in Personal), so it keeps its own name.
+ */
+fun categoryDisplayName(context: Context, prefs: Preferences, category: String): String =
+    Tab.values().firstOrNull { it.category == category }?.displayName(context, prefs)
+        ?: context.getString(R.string.message_sorting_category_unclassified)
+
+/**
  * The choices in the inbox's "Move to…" dialog: each tab a conversation can be moved to (category
  * to label), named as the inbox shows it. Starred is a per-message flag, not a category, so it
  * isn't one.
