@@ -26,7 +26,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Telephony
-import android.util.Base64
 import androidx.core.content.contentValuesOf
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
@@ -56,6 +55,7 @@ import okio.sink
 import okio.source
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
+import java.io.FileNotFoundException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.Timer
@@ -115,14 +115,15 @@ class BackupRepositoryImpl @Inject constructor(
     /**
      * One MMS attachment/text part. Binary parts (images, video, audio) carry their bytes
      * base64-encoded in [data]; text/SMIL parts carry their content in [text] instead, so the
-     * (usually much larger) [data] field is left null for them.
+     * (usually much larger) [data] field is left null for them. [data] needs the adapter from
+     * [BackupJson.withPartData].
      */
     @JsonClass(generateAdapter = true)
     data class BackupPart(
         val contentType: String,
         val name: String?,
         val text: String?,
-        val data: String?
+        val data: PartData?
     )
 
     // Where progress is reported. Progress classes aren't data classes, so each new value is distinct
@@ -196,7 +197,9 @@ class BackupRepositoryImpl @Inject constructor(
                 // Indeterminate while the last of the file is flushed out
                 backupProgress.tryEmit(BackupRepository.Progress.Saving())
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not Exception: running out of memory is an Error, and missing it left a
+            // half-written file and the screen stuck on "Backing up messages" (fork, 2026-11-29)
             Timber.w(e)
             // A half-written backup would only fail later, at restore time
             backupFile?.let { file -> tryOrNull { file.delete() } }
@@ -236,11 +239,11 @@ class BackupRepositoryImpl @Inject constructor(
                 || part.type.startsWith("video")
                 || part.type.startsWith("audio")
 
+        // Opened only as the part is written, and copied into the file a piece at a time
         val data = if (isBinary) {
-            tryOrNull {
-                context.contentResolver.openInputStream(part.getUri())?.use { stream ->
-                    Base64.encodeToString(stream.readBytes(), Base64.NO_WRAP)
-                }
+            PartData {
+                context.contentResolver.openInputStream(part.getUri())
+                        ?: throw FileNotFoundException("Can't open ${part.getUri()}")
             }
         } else null
 
@@ -311,14 +314,16 @@ class BackupRepositoryImpl @Inject constructor(
                                         message.isMms, message.type, message.address, message.date, message.body)
                                 if (alreadyPresent.isAlreadyPresent(key)) skippedCount++
                                 else restoreMessage(message)
-                            } catch (e: Exception) {
+                            } catch (e: Throwable) {
+                                // Including running out of memory on one huge attachment: skip
+                                // that message rather than ending the whole restore
                                 Timber.w(e)
                                 errorCount++
                             }
                             true
                         }
                     }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // The file is unreadable from this point on. Messages before it are already in the
             // system provider, so carry on to the sync below rather than leaving them out of the app.
             Timber.w(e, "Backup file unreadable after $messageCount messages")
@@ -429,9 +434,7 @@ class BackupRepositoryImpl @Inject constructor(
             val contentId = filename.substringBeforeLast(".", filename)
             pduPart.setContentId(contentId.toByteArray())
 
-            val data = part.data
-                    ?.let { encoded -> Base64.decode(encoded, Base64.NO_WRAP) }
-                    ?: (part.text ?: "").toByteArray()
+            val data = part.data?.bytes() ?: (part.text ?: "").toByteArray()
             pduPart.setData(data)
 
             body.addPart(pduPart)

@@ -4,7 +4,15 @@ import com.squareup.moshi.Moshi
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.Backup
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.BackupMessage
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.BackupPart
+import com.squareup.moshi.JsonDataException
 import okio.Buffer
+import okio.ByteString.Companion.decodeBase64
+import okio.ByteString.Companion.toByteString
+import okio.ForwardingSink
+import okio.blackholeSink
+import okio.buffer
+import java.io.InputStream
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -17,9 +25,11 @@ import org.junit.Test
  */
 class BackupJsonTest {
 
-    // Same configuration as AppModule.provideMoshi.
-    private val moshi = Moshi.Builder().build() // as AppModule: generated adapters only, no reflection
-    private val backupJson = BackupJson(moshi)
+    // AppModule.provideMoshi's configuration (generated adapters only, no reflection), plus the
+    // attachment adapter every backup adapter adds. BackupJson is given the plain one, as in the app.
+    private val appMoshi = Moshi.Builder().build()
+    private val moshi = BackupJson.withPartData(appMoshi)
+    private val backupJson = BackupJson(appMoshi)
     private val sample = javaClass.getResource("/backup/backup-format-v1.json")!!.readText()
 
     private val sms = BackupMessage(
@@ -34,7 +44,7 @@ class BackupJsonTest {
         mmsRecipients = listOf("+15550100102", "+15550100103"),
         mmsParts = listOf(
             BackupPart("text/plain", null, "Look at this", null),
-            BackupPart("image/jpeg", "IMG_0001.jpg", null, "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgH")
+            BackupPart("image/jpeg", "IMG_0001.jpg", null, partData("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgH"))
         )
     )
 
@@ -89,7 +99,7 @@ class BackupJsonTest {
         val (count, messages) = read(sample)
         assertEquals(2, count)
         assertEquals(moshi.adapter(Backup::class.java).fromJson(sample)!!.messages, messages)
-        assertEquals("/9j/4AAQSkZJRg==", messages[1].mmsParts[1].data)
+        assertEquals("/9j/4AAQSkZJRg==", messages[1].mmsParts[1].data!!.bytes().toByteString().base64())
     }
 
     @Test
@@ -134,5 +144,76 @@ class BackupJsonTest {
         } catch (expected: Exception) {
         }
         assertEquals(listOf(sms), messages)
+    }
+
+    private fun partData(base64: String) = PartData.of(base64.decodeBase64()!!.toByteArray())
+
+    private val partAdapter get() = moshi.adapter(BackupPart::class.java)
+
+    @Test
+    fun attachmentsOfEverySizeRoundTripInTheOldFormat() {
+        // Sizes around the 48 KiB pieces the adapter writes and reads, including empty
+        val piece = 3 * 16 * 1024
+        for (size in listOf(0, 1, 2, 3, 4, piece - 1, piece, piece + 1, 2 * piece + 2, 5 * piece + 1)) {
+            val bytes = Random(size).nextBytes(size)
+            val json = partAdapter.toJson(BackupPart("image/jpeg", "a.jpg", null, PartData.of(bytes)))
+            // The same single base64 string the whole-string version wrote
+            assertEquals("size $size", "{\"contentType\":\"image/jpeg\",\"name\":\"a.jpg\",\"data\":\"${bytes.toByteString().base64()}\"}", json)
+            assertTrue("size $size", bytes.contentEquals(partAdapter.fromJson(json)!!.data!!.bytes()))
+        }
+    }
+
+    @Test
+    fun escapedSlashesInAttachmentsAreRead() {
+        val json = """{"contentType":"image/jpeg","name":null,"text":null,"data":"\/9j\/4AAQSkZJRg=="}"""
+        assertEquals(partData("/9j/4AAQSkZJRg=="), partAdapter.fromJson(json)!!.data)
+    }
+
+    @Test(expected = JsonDataException::class)
+    fun attachmentThatIsNotBase64IsRefused() {
+        partAdapter.fromJson("""{"contentType":"image/jpeg","name":null,"text":null,"data":"not base64!"}""")
+    }
+
+    @Test
+    fun attachmentThatCannotBeOpenedIsLeftOut() {
+        val unreadable = PartData { throw java.io.FileNotFoundException("gone") }
+        assertEquals("""{"contentType":"image/jpeg","name":null,"text":null,"data":null}""",
+            partAdapter.serializeNulls().toJson(BackupPart("image/jpeg", null, null, unreadable)))
+    }
+
+    @Test
+    fun largeAttachmentIsCopiedIntoTheFileWhileItIsRead() {
+        // A 43 MB video ran the app out of memory when the whole attachment was turned into one
+        // string before writing (fork, 2026-11-29). The file must grow as the attachment is read,
+        // so only a small piece of it is ever held in memory.
+        val size = 20L * 1024 * 1024
+        var read = 0L
+        val attachment = object : InputStream() {
+            override fun read(): Int = if (read < size) { read++; 0 } else -1
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (read >= size) return -1
+                val n = minOf(len.toLong(), size - read).toInt()
+                b.fill(0, off, off + n)
+                read += n
+                return n
+            }
+        }
+        // How much of the attachment had been read but not yet reached the file, measured as
+        // each write arrives (before counting it, since one write can carry everything)
+        var written = 0L
+        var largestHeld = 0L
+        val file = object : ForwardingSink(blackholeSink()) {
+            override fun write(source: Buffer, byteCount: Long) {
+                largestHeld = maxOf(largestHeld, read - written * 3 / 4)
+                written += byteCount
+                super.write(source, byteCount)
+            }
+        }
+        val message = mms.copy(mmsParts = listOf(BackupPart("video/mp4", "v.mp4", null, PartData { attachment })))
+        file.buffer().use { sink -> backupJson.write(sink, 1, sequenceOf(message)) }
+
+        assertEquals(size, read)
+        assertTrue("written $written", written > size * 4 / 3)
+        assertTrue("held up to $largestHeld bytes", largestHeld < 1024 * 1024)
     }
 }
