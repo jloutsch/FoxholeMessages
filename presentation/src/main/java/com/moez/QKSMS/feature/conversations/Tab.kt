@@ -18,7 +18,9 @@
  */
 package dev.octoshrimpy.quik.feature.conversations
 
+import android.content.Context
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.util.Preferences
 
 enum class Tab(val category: String?, val titleRes: Int) {
     PERSONAL("PERSONAL", R.string.tab_personal),
@@ -26,6 +28,18 @@ enum class Tab(val category: String?, val titleRes: Int) {
     PROMOTIONS("PROMOTIONAL", R.string.tab_promotions),
     STARRED(null, R.string.tab_starred),
 }
+
+/** The tab's name as shown in the inbox, including any name the user gave it. */
+fun Tab.displayName(context: Context, prefs: Preferences): String =
+    prefs.tabTitle(name).get().takeIf { it.isNotBlank() } ?: context.getString(titleRes)
+
+/**
+ * The choices in the inbox's "Move to…" dialog: each tab a conversation can be moved to (category
+ * to label), named as the inbox shows it. Starred is a per-message flag, not a category, so it
+ * isn't one.
+ */
+fun moveToChoices(context: Context, prefs: Preferences): List<Pair<String, String>> =
+    Tab.values().mapNotNull { tab -> tab.category?.let { it to tab.displayName(context, prefs) } }
 
 /**
  * The tab's title with its count. Starred counts every starred message and always shows it (#77);

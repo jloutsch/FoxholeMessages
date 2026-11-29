@@ -232,6 +232,8 @@ broken version of the code it covers. What's covered, and the past failure each 
   matches (`ReleaseConsistencyTest`). **Bumping the version means updating all of these together.**
   The Compose launcher shortcut names the installed app id, so `res/xml/shortcuts.xml` has one copy
   per build type (`src/main`, `src/debug`, `src/fdroid`), checked by `ShortcutsXmlTest`.
+  The inbox "Move to…" dialog lists tabs by the names the user gave them, not the fixed category
+  names (`MoveToChoicesTest`).
 
 Room (the database replacing Realm, #44) is tested in plain unit tests through **Robolectric**
 (`@RunWith(RobolectricTestRunner::class) @Config(sdk = [35])`, in-memory database from
