@@ -1,5 +1,13 @@
 [
   {
+    "versionCode": 2283,
+    "versionName": "2.10.1",
+    "fixed": [
+      "Backups no longer stop partway through when a conversation has a large attachment, such as a long video",
+      "If a backup or restore fails, the app now says so instead of staying on \"Backing up messages\" and leaving a partial file"
+    ]
+  },
+  {
     "versionCode": 2282,
     "versionName": "2.10.0",
     "added": [

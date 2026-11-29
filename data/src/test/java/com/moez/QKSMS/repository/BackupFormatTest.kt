@@ -5,6 +5,7 @@ import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.Backup
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.BackupMessage
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.BackupMetadata
 import dev.octoshrimpy.quik.repository.BackupRepositoryImpl.BackupPart
+import okio.ByteString.Companion.decodeBase64
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,8 +20,9 @@ import org.junit.Test
  */
 class BackupFormatTest {
 
-    // Same configuration as AppModule.provideMoshi.
-    private val moshi = Moshi.Builder().build() // as AppModule: generated adapters only, no reflection
+    // AppModule.provideMoshi's configuration (generated adapters only, no reflection), plus the
+    // attachment adapter every backup adapter adds
+    private val moshi = BackupJson.withPartData(Moshi.Builder().build())
     private val sample = javaClass.getResource("/backup/backup-format-v1.json")!!.readText()
 
     private val expected = Backup(
@@ -38,7 +40,7 @@ class BackupFormatTest {
                 mmsRecipients = listOf("+15550100102", "+15550100103"),
                 mmsParts = listOf(
                     BackupPart("text/plain", null, "Look at this", null),
-                    BackupPart("image/jpeg", "IMG_0001.jpg", null, "/9j/4AAQSkZJRg==")
+                    BackupPart("image/jpeg", "IMG_0001.jpg", null, partData("/9j/4AAQSkZJRg=="))
                 )
             )
         )
@@ -90,4 +92,6 @@ class BackupFormatTest {
         walk(moshi.adapter(Any::class.java).fromJson(json), "")
         return out
     }
+
+    private fun partData(base64: String) = PartData.of(base64.decodeBase64()!!.toByteArray())
 }
