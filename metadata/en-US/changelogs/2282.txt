@@ -1,0 +1,4 @@
+What's new in 2.10.0:
+- Added: Material You colours across every screen, dialog and the widget, from your theme colour or your wallpaper.
+- Improved: softer bubbles and buttons with readable text, and rounded dialogs.
+- Fixed: "Move to…" and Message Sorting settings show your renamed tab names; Settings no longer flashes when changing night mode; the widget's light/dark mode is consistent.

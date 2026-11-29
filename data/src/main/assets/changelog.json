@@ -1,5 +1,21 @@
 [
   {
+    "versionCode": 2282,
+    "versionName": "2.10.0",
+    "added": [
+      "Material You colours: every screen, dialog, switch and the home-screen widget now use one matching palette built from your theme colour, or from your wallpaper with \"Use system colors\" on (Android 12 and later)"
+    ],
+    "improved": [
+      "Message bubbles, buttons and avatars use a soft version of your theme colour with readable text on top",
+      "Dialogs have rounded corners and colours that match the app"
+    ],
+    "fixed": [
+      "\"Move to…\" and the Message Sorting settings now show the names you gave your inbox tabs",
+      "The Settings screen no longer flashes when you change night mode, pure black or the theme colour",
+      "The widget header and rows no longer disagree about light or dark mode"
+    ]
+  },
+  {
     "versionCode": 2281,
     "versionName": "2.9.12",
     "improved": [
