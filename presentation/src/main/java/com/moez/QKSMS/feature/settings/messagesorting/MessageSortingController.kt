@@ -33,6 +33,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import com.bluelinelabs.conductor.RouterTransaction
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.classifier.Category
 import dev.octoshrimpy.quik.common.QkChangeHandler
 import dev.octoshrimpy.quik.common.QkDialog
 import dev.octoshrimpy.quik.common.widget.PreferenceView
@@ -77,6 +78,9 @@ class MessageSortingController :
         binding.autoSort.checkbox?.isChecked = state.autoSortEnabled
         binding.otpRetention.summary = state.otpRetentionSummary
         binding.widgetTabs.summary = state.widgetTabsSummary
+        binding.notificationsPersonal.title = state.notificationTitles[Category.PERSONAL.name]
+        binding.notificationsTransactional.title = state.notificationTitles[Category.TRANSACTIONAL.name]
+        binding.notificationsPromotional.title = state.notificationTitles[Category.PROMOTIONAL.name]
         otpRetentionDialog.adapter.selectedItem = state.otpRetentionId
         binding.otpNotificationSize.summary = state.otpNotificationSizeSummary
         otpNotificationSizeDialog.adapter.selectedItem = state.otpNotificationSizeId

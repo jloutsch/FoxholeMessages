@@ -23,7 +23,7 @@ import dev.octoshrimpy.quik.common.base.QkPresenter
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
 import dev.octoshrimpy.quik.manager.WidgetManager
 import dev.octoshrimpy.quik.feature.conversations.Tab
-import dev.octoshrimpy.quik.feature.conversations.displayName
+import dev.octoshrimpy.quik.feature.conversations.categoryDisplayName
 import dev.octoshrimpy.quik.classifier.InboxTab
 import android.content.Context
 import dev.octoshrimpy.quik.R
@@ -42,7 +42,11 @@ class MessageSortingPresenter @Inject constructor(
     private val deleteOldOtps: DeleteOldOtps,
     private val widgetManager: WidgetManager
 ) : QkPresenter<MessageSortingView, MessageSortingState>(
-    MessageSortingState(prefs.autoSortEnabled.get())
+    MessageSortingState(
+        prefs.autoSortEnabled.get(),
+        notificationTitles = Tab.values().mapNotNull { it.category }
+            .associateWith { categoryDisplayName(context, prefs, it) }
+    )
 ) {
 
     init {
@@ -71,8 +75,7 @@ class MessageSortingPresenter @Inject constructor(
         }
     }
 
-    private fun tabLabel(category: String): String =
-        Tab.values().first { it.category == category }.displayName(context, prefs)
+    private fun tabLabel(category: String): String = categoryDisplayName(context, prefs, category)
 
     override fun bindIntents(view: MessageSortingView) {
         super.bindIntents(view)

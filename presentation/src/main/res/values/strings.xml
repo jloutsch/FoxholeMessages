@@ -303,9 +303,6 @@
     <string name="message_sorting_auto_sort_title">Auto-sort messages</string>
     <string name="message_sorting_auto_sort_summary">Automatically categorize incoming messages</string>
     <string name="message_sorting_category_notifications_header">Notifications by category</string>
-    <string name="message_sorting_category_personal">Personal</string>
-    <string name="message_sorting_category_promotional">Promotional</string>
-    <string name="message_sorting_category_transactional">Transactional</string>
     <string name="message_sorting_category_unclassified">Unclassified</string>
     <string name="message_sorting_otp_retention_title">OTP message retention</string>
     <string name="message_sorting_otp_notification_size_title">Code notification size</string>
