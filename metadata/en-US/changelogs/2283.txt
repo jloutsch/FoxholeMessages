@@ -1,0 +1,3 @@
+What's new in 2.10.1:
+- Fixed: backups no longer stop partway through when a conversation has a large attachment, such as a long video.
+- Fixed: a failed backup now says so instead of leaving a partial file.
