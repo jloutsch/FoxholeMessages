@@ -61,7 +61,6 @@ import dev.octoshrimpy.quik.common.util.extensions.setBackgroundTint
 import dev.octoshrimpy.quik.common.util.extensions.setTint
 import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import dev.octoshrimpy.quik.common.widget.TextInputDialog
-import dev.octoshrimpy.quik.classifier.Category
 import dev.octoshrimpy.quik.feature.blocking.BlockingDialog
 import dev.octoshrimpy.quik.databinding.MainActivityBinding
 import dev.octoshrimpy.quik.databinding.MainPermissionHintBinding
@@ -73,6 +72,8 @@ import dev.octoshrimpy.quik.feature.conversations.ConversationsPagerAdapter
 import dev.octoshrimpy.quik.feature.conversations.StarredMessagesAdapter
 import dev.octoshrimpy.quik.feature.conversations.Tab
 import dev.octoshrimpy.quik.feature.conversations.badgeText
+import dev.octoshrimpy.quik.feature.conversations.displayName
+import dev.octoshrimpy.quik.feature.conversations.moveToChoices
 import dev.octoshrimpy.quik.manager.ChangelogManager
 import dev.octoshrimpy.quik.repository.SyncRepository
 import javax.inject.Inject
@@ -247,8 +248,7 @@ class MainActivity : QkThemedActivity(), MainView {
 
     private var lastTabUnreadCounts: Map<Tab, Long> = emptyMap()
 
-    private fun tabDisplayName(tab: Tab): String =
-        prefs.tabTitle(tab.name).get().takeIf { it.isNotBlank() } ?: getString(tab.titleRes)
+    private fun tabDisplayName(tab: Tab): String = tab.displayName(this, prefs)
 
     private fun buildTabStrip() {
         TabLayoutMediator(binding.tabStrip, binding.tabPager) { tab, position ->
@@ -565,16 +565,12 @@ class MainActivity : QkThemedActivity(), MainView {
     }
 
     override fun showMoveToDialog(conversations: List<Long>) {
-        val categories = listOf(Category.PERSONAL, Category.TRANSACTIONAL, Category.PROMOTIONAL)
-        val labels: Array<CharSequence> = arrayOf(
-            getString(R.string.message_sorting_category_personal),
-            getString(R.string.message_sorting_category_transactional),
-            getString(R.string.message_sorting_category_promotional)
-        )
+        val choices = moveToChoices(this, prefs)
+        val labels: Array<CharSequence> = choices.map { it.second }.toTypedArray()
 
         AlertDialog.Builder(this)
             .setTitle(R.string.main_menu_move_to)
-            .setItems(labels) { _, which -> moveToIntent.tryEmit(categories[which].name) }
+            .setItems(labels) { _, which -> moveToIntent.tryEmit(choices[which].first) }
             .setNegativeButton(R.string.button_cancel, null)
             .show()
     }

@@ -23,6 +23,7 @@ import dev.octoshrimpy.quik.common.base.QkPresenter
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
 import dev.octoshrimpy.quik.manager.WidgetManager
 import dev.octoshrimpy.quik.feature.conversations.Tab
+import dev.octoshrimpy.quik.feature.conversations.displayName
 import dev.octoshrimpy.quik.classifier.InboxTab
 import android.content.Context
 import dev.octoshrimpy.quik.R
@@ -70,11 +71,8 @@ class MessageSortingPresenter @Inject constructor(
         }
     }
 
-    /** The tab's name as shown in the inbox, including any name the user gave it. */
-    private fun tabLabel(category: String): String {
-        val tab = Tab.values().first { it.category == category }
-        return prefs.tabTitle(tab.name).get().takeIf { it.isNotBlank() } ?: context.getString(tab.titleRes)
-    }
+    private fun tabLabel(category: String): String =
+        Tab.values().first { it.category == category }.displayName(context, prefs)
 
     override fun bindIntents(view: MessageSortingView) {
         super.bindIntents(view)
