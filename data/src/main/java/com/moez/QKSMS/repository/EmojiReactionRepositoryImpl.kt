@@ -168,7 +168,7 @@ class EmojiReactionRepositoryImpl @Inject constructor(
         }
 
         val existingReaction = database.emojiReactionDao().forTargets(listOf(targetMessage.id)).find { candidate ->
-            candidate.senderAddress == reactionMessage.address && candidate.emoji == reaction.emoji
+            candidate.senderAddress == senderOf(reactionMessage) && candidate.emoji == reaction.emoji
         }
 
         if (existingReaction != null) {
@@ -184,6 +184,17 @@ class EmojiReactionRepositoryImpl @Inject constructor(
 
     /** Saves (or removes) a parsed reaction. Writes [reactionMessage] too; call inside a transaction. */
     fun saveEmojiReaction(reactionMessage: Message, parsedReaction: ParsedEmojiReaction, targetMessage: Message?) {
+        // A reaction you sent that failed stays an ordinary message, so it can be retried or deleted
+        if (reactionMessage.isFailedMessage()) return
+
+        // A reaction you sent was saved against the message you picked; finding the target again
+        // by text could land on another message with the same text, or a later picture
+        if (!parsedReaction.isRemoval && database.emojiReactionDao().forReactionMessage(reactionMessage.id) != null) {
+            reactionMessage.isEmojiReaction = true
+            database.messageDao().upsert(reactionMessage)
+            return
+        }
+
         if (parsedReaction.isRemoval) {
             removeEmojiReaction(reactionMessage, parsedReaction, targetMessage)
             return
@@ -194,7 +205,7 @@ class EmojiReactionRepositoryImpl @Inject constructor(
             val reaction = EmojiReaction().apply {
                 id = keyManager.newId()
                 reactionMessageId = reactionMessage.id
-                senderAddress = reactionMessage.address
+                senderAddress = senderOf(reactionMessage)
                 emoji = parsedReaction.emoji
                 originalMessageText = parsedReaction.originalMessage
                 threadId = reactionMessage.threadId
@@ -215,6 +226,42 @@ class EmojiReactionRepositoryImpl @Inject constructor(
             Timber.w("No target message, cannot save emoji reaction: ${parsedReaction.emoji}")
         }
     }
+
+    override fun saveSentReaction(reactionMessageId: Long, targetMessageId: Long, emoji: String, quotedText: String) =
+        database.runInTransaction {
+            val reactionMessage = database.messageDao().get(reactionMessageId) ?: return@runInTransaction
+            val dao = database.emojiReactionDao()
+            // Whatever the sync saved for this message (it can parse our own insert first), and
+            // any earlier reaction of yours on the same target
+            val stale = dao.forReactionMessages(listOf(reactionMessageId)) +
+                dao.forTargets(listOf(targetMessageId)).filter { it.senderAddress == EmojiReactionRepository.ME }
+            dao.delete(stale.map { it.id }.distinct())
+            dao.upsert(EmojiReaction().apply {
+                id = keyManager.newId()
+                this.reactionMessageId = reactionMessageId
+                senderAddress = EmojiReactionRepository.ME
+                this.emoji = emoji
+                originalMessageText = quotedText
+                threadId = reactionMessage.threadId
+                this.targetMessageId = targetMessageId
+            })
+            reactionMessage.isEmojiReaction = true
+            database.messageDao().upsert(reactionMessage)
+            Timber.i("Saved sent reaction $emoji from message $reactionMessageId to message $targetMessageId")
+        }
+
+    override fun unhideFailedReaction(messageId: Long) = database.runInTransaction {
+        val message = database.messageDao().get(messageId)?.takeIf { it.isEmojiReaction } ?: return@runInTransaction
+        val dao = database.emojiReactionDao()
+        dao.delete(dao.forReactionMessages(listOf(messageId)).map { it.id })
+        message.isEmojiReaction = false
+        database.messageDao().upsert(message)
+        Timber.i("Reaction message $messageId failed to send; showing it in the thread")
+    }
+
+    /** Who a reaction is from: [EmojiReactionRepository.ME] for one you sent, since a sent message only records its recipient. */
+    private fun senderOf(reactionMessage: Message) =
+        if (reactionMessage.isMe()) EmojiReactionRepository.ME else reactionMessage.address
 
     /** Clears every reaction and parses them all again from message text, in one transaction. */
     fun deleteAndReparseAllEmojiReactions(onProgress: (SyncRepository.SyncProgress) -> Unit) = database.runInTransaction {

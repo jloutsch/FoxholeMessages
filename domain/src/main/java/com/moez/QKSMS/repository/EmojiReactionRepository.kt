@@ -39,4 +39,18 @@ interface EmojiReactionRepository {
 
     /** Re-parses every reaction in the background, then calls [onDone] or [onError]. */
     fun reparseAll(onDone: () -> Unit, onError: (Throwable) -> Unit)
+
+    /**
+     * Records a reaction you just sent against the message you picked, replacing whatever the sync
+     * may already have saved for [reactionMessageId], and hides the reaction message from the thread.
+     */
+    fun saveSentReaction(reactionMessageId: Long, targetMessageId: Long, emoji: String, quotedText: String)
+
+    /** A reaction that failed to send goes back into the thread as an ordinary failed message, so it can be retried or deleted. */
+    fun unhideFailedReaction(messageId: Long)
+
+    companion object {
+        /** The sender of reactions you send: a sent message only records who it went to. */
+        const val ME = ""
+    }
 }

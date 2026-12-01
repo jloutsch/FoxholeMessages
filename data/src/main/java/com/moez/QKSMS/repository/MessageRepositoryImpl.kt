@@ -750,6 +750,9 @@ open class MessageRepositoryImpl @Inject constructor(
             errorCode = resultCode
         }
 
+        // A reaction you sent is hidden from the thread; if it failed, show it so it can be retried
+        if (message.isEmojiReaction) reactions.unhideFailedReaction(messageId)
+
         if (message.isSms()) {
             // Update the message in the native ContentProvider
             context.contentResolver.update(
