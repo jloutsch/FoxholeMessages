@@ -1,0 +1,6 @@
+What's new in 2.11.0:
+- React to a message: long-press it and tap a reaction, or + for any emoji. iPhones and Google Messages show it as a reaction.
+- To select text in a message, double-tap it.
+- Suggested replies on message notifications.
+- Built for Android 17.
+- Fixed: reactions you typed by hand were shown as the other person's.
