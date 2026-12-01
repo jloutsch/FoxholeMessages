@@ -150,6 +150,11 @@
     <string name="compose_search_hint">Search this conversation</string>
     <string name="compose_details_title">Message details</string>
     <string name="compose_reactions_title">Reactions</string>
+    <string name="reaction_more_title">React with any emoji</string>
+    <string name="reaction_more_hint">Emoji</string>
+    <string name="reaction_not_emoji">That isn\'t an emoji</string>
+    <string name="reaction_save">Save</string>
+    <string name="reactions_you">You</string>
     <string name="compose_details_type">Type: %s</string>
     <string name="compose_details_from">From: %s</string>
     <string name="compose_details_to">To: %s</string>

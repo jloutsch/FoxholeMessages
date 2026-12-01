@@ -62,7 +62,11 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.SeekBar
+import android.view.WindowManager
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
+import dev.octoshrimpy.quik.util.ReactionText
 import androidx.appcompat.app.AlertDialog
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.ActivityCompat
@@ -153,6 +157,9 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     override val clearCurrentMessageIntent = events<Boolean>()
     override val messageLinkAskIntent by lazy { messageAdapter.messageLinkClicks }
     override val reactionClickIntent by lazy { messageAdapter.reactionClicks }
+    override val reactionSelectedIntent = events<Pair<Long, String>>()
+    private val reactionPopup by lazy { ReactionPopup(this) }
+    private var reactionMessageId: Long? = null
     override val queryChangedIntent by lazy { binding.toolbarSearch.textChanges() }
     override val speechRecogniserIntent by lazy { binding.speechToTextIcon.clicks() }
     override val shadeIntent by lazy { binding.shadeBackground.clicks() }
@@ -317,6 +324,18 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
             // context menu registration for message parts
             messagePartContextMenuRegistrar.collectIn(lifecycleScope) { registerForContextMenu(it) }
 
+            // Reaction row over a long-pressed message (#162); it goes away when the selection
+            // becomes anything other than that one message, or the thread scrolls
+            messageAdapter.reactionRequests.collectIn(lifecycleScope) { request -> showReactionRow(request) }
+            messageAdapter.selectionChanges.collectIn(lifecycleScope) { selected ->
+                if (selected != listOfNotNull(reactionMessageId)) hideReactionRow()
+            }
+            binding.messageList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dx != 0 || dy != 0) hideReactionRow()
+                }
+            })
+
             // drag drop handlers for speech-to-text icon
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 binding.speechToTextIcon.setOnLongClickListener {
@@ -450,6 +469,56 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     override fun onPause() {
         super.onPause()
         activityVisibleIntent.tryEmit(false)
+        hideReactionRow()
+    }
+
+    private fun showReactionRow(request: ReactionRequest) {
+        reactionMessageId = request.messageId
+        val part = request.part
+        val partsList = request.partsList
+        reactionPopup.show(
+            anchor = request.anchor,
+            showSave = part != null && partsList != null,
+            onEmoji = { emoji -> sendReaction(request.messageId, emoji) },
+            onMore = { askForAnyEmoji(request.messageId) },
+            // The part's own Save / Save all menu, which its long-press used to open directly
+            onSave = { if (part != null && partsList != null) partsList.showContextMenuForChild(part) },
+        )
+    }
+
+    private fun hideReactionRow() {
+        reactionMessageId = null
+        reactionPopup.dismiss()
+    }
+
+    private fun sendReaction(messageId: Long, emoji: String) {
+        reactionSelectedIntent.tryEmit(messageId to emoji)
+        clearSelection()
+    }
+
+    /** The row's ＋: any emoji, typed with the keyboard */
+    private fun askForAnyEmoji(messageId: Long) {
+        val input = EditText(this).apply {
+            setHint(R.string.reaction_more_hint)
+            isSingleLine = true
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.reaction_more_title)
+            .setView(FrameLayout(this).apply {
+                val margin = (24 * resources.displayMetrics.density).toInt()
+                setPadding(margin, 0, margin, 0)
+                addView(input)
+            })
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val emoji = ReactionText.firstEmoji(input.text.toString().trim())
+                if (emoji == null) Toast.makeText(this, R.string.reaction_not_emoji, Toast.LENGTH_SHORT).show()
+                else sendReaction(messageId, emoji)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        input.requestFocus()
     }
 
     override fun onDestroy() {
@@ -543,6 +612,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
         )
 
         binding.messageList.setVisible(!state.editingMode || state.sendAsGroup || state.selectedChips.size == 1)
+        messageAdapter.sendAsGroup = state.sendAsGroup
         messageAdapter.threadData = state.messages
         messageAdapter.highlight = state.searchSelectionId
 
@@ -630,7 +700,10 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
         }
     }
 
-    override fun clearSelection() = messageAdapter.clearSelection()
+    override fun clearSelection() {
+        hideReactionRow()
+        messageAdapter.clearSelection()
+    }
 
     override fun toggleSelectAll() {
         messageAdapter.toggleSelectAll()
