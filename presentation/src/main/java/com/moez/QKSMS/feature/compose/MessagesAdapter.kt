@@ -41,7 +41,10 @@ import android.text.style.ClickableSpan
 import android.text.style.StyleSpan
 import android.text.style.URLSpan
 import android.text.util.Linkify
+import android.annotation.SuppressLint
+import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -165,6 +168,9 @@ class MessagesAdapter @Inject constructor(
         audioState.viewHolder = null
     }
 
+    // The text's touch listener only watches for double-taps and returns false, so the text's own
+    // click handling (and performClick) still runs
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): QkViewHolder {
         // Use the parent's context to inflate the layout, otherwise link clicks will crash the app
         val inflater = LayoutInflater.from(parent.context)
@@ -218,13 +224,28 @@ class MessagesAdapter @Inject constructor(
                 true
             }
             // Long-press on the text itself selects the message too (it used to start text
-            // selection); double-tap still selects text, which Android does for selectable text
+            // selection). Double-tap selects text instead: it asks the text for a long-press,
+            // which this listener then leaves to Android's own word selection.
+            var selectTextNext = false
             body.setOnLongClickListener {
+                if (selectTextNext) {
+                    selectTextNext = false
+                    return@setOnLongClickListener false
+                }
                 getItem(bindingAdapterPosition)?.let { message ->
                     longPressed(message, view, anchor = body, partsList = null, part = null)
                 }
                 true
             }
+            val doubleTaps = GestureDetector(body.context, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    selectTextNext = true
+                    body.performLongClick(e.x, e.y)
+                    return true
+                }
+            })
+            // Only watches: the text still gets every touch, so links and selection handles work
+            body.setOnTouchListener { _, event -> doubleTaps.onTouchEvent(event); false }
         }
     }
 
