@@ -222,7 +222,8 @@ broken version of the code it covers. What's covered, and the past failure each 
   removal and OTP retention rules; keyword/regex content filters (`ContentFilterMatcherTest`); reply
   categories and the sync data-saving list (`SortingAndSyncDataTest` — **fails if a new `Message`
   field isn't classified**, enforcing the "app-only fields must survive sync" rule below); delivery
-  report outcomes (`DeliveryReportStatusTest`); restore skipping messages already on the phone
+  report outcomes (`DeliveryReportStatusTest`); the contacts query not asking for a column Android 17
+  removed (`ContactProjectionTest`); restore skipping messages already on the phone
   (`RestoreDuplicatesTest`); and `SilentFailureGuardsTest`, which reads the source to check settings
   whose loss breaks a feature with no error — the delivery PendingIntent staying mutable, MMS download
   results going to the manifest receiver, `PushReceiver` passing `goAsync()`.
@@ -567,12 +568,35 @@ Whenever it's worth it, AGP can generate these automatically via
 `android.buildTypes.release.ndk.debugSymbolLevel` in
 `presentation/build.gradle`, wired into `build-and-release.yml`.
 
+### targetSdk 37 (Android 17) — fork issue #39, 2026-11-30
+
+Bumped `compileSdk`/`targetSdkVersion` 36 → 37 in all five modules. AGP 9.5.0 already supports it.
+The Play Contacts Permission declaration (see Play Console notes) was **not** filed: builds ship on
+GitHub only, and only Play needs it. File it before any Play upload of a 37 build.
+
+Went through every "apps targeting 17" change on developer.android.com against the code:
+- **Fixed: contact account columns.** Android 17 drops `ACCOUNT_NAME`, `ACCOUNT_TYPE` and
+  `ACCOUNT_TYPE_AND_DATA_SET` from contact data. `CursorToContactImpl` asked for the last one, which
+  would have failed the whole contacts query (names gone everywhere). Nothing read it, so it was
+  removed from the query; `PhoneNumber.accountType` stays only to avoid a schema change
+  (`ContactProjectionTest`).
+- **Not verified: SMS OTP protection.** For apps targeting 37, SMS containing a one-time code is
+  withheld for three hours (`SMS_RECEIVED_ACTION` not sent, SMS provider queries filtered). The pages
+  exempt "the default SMS assistant app" and say the default SMS handler *was* exempt before; they
+  don't say whether `SMS_DELIVER` (what this app receives) is delayed. Check on an Android 17 phone
+  that a code text arrives at once, and that Settings → Sync keeps a code received minutes earlier.
+- **Not verified: background audio.** Audio focus from the background now fails for targeting apps.
+  `SpeakManager` (widget/notification "speak") requests focus only to duck other audio; the speech
+  itself comes from the TTS engine, so the expected effect is no ducking, not silence.
+- Not affected: widget bitmap limit (the widget's own `RemoteViews` set no bitmaps), `MessageQueue` or
+  static-final reflection (only `PhotoViewAttacher`'s instance fields), `IntentSender` background
+  starts (no `ActivityOptions`), content capture, native libraries (none since 2.9.0), local network,
+  ECH/certificate transparency (no `INTERNET` permission), Bluetooth RFCOMM, large-screen orientation
+  (no orientation or resizability locks in the manifest).
+
 ### targetSdk 36 (Android 16) — required by Aug 31, 2026
 
-**Before the next bump (to 37):** file the Contacts Permission
-declaration first — see Play Console notes. It only applies to apps
-targeting SDK 37+, so bumping targetSdk is exactly what pulls this app
-into scope.
+(The Contacts Permission declaration note that was here moved to the targetSdk 37 section.)
 
 Play Console flagged the v1.3.0 upload: apps must target Android 16
 (API 36) or higher by Aug 31, 2026, or updates get blocked entirely.
@@ -1370,17 +1394,14 @@ classes.
   triggering an install of this one, which doesn't apply here.
 - **App optimization** (Play-side APK post-processing, same settings
   page) is off; low risk to enable, just never got turned on.
-- **Contacts Permission policy — declaration owed before targetSdk 37.**
+- **Contacts Permission policy — declaration owed before any Play upload.**
   Google emailed about this on 2026-10-02. It enforces from **Jan 27,
-  2027**, but only against apps that **target Android 17 / SDK 37+** and
-  use `READ_CONTACTS` without a Play Console declaration. This app
-  targets 36, so it is **not in scope today** — it comes into scope the
-  moment the targetSdk bump to 37 happens, which Play's annual
-  requirement forces eventually (historically each August). The
-  declaration must already be filed by then, and this project has been
-  caught late by the 34, 35 *and* 36 deadlines, so file it early rather
-  than at bump time. Declarations are open now: Play Console → Monitor
-  and improve → Policy and programs → App content → Contacts Permission.
+  2027**, against apps that **target Android 17 / SDK 37+** and use
+  `READ_CONTACTS` without a Play Console declaration. The fork targets 37
+  since #39 (2026-11-30) but ships on GitHub only, so the declaration
+  wasn't filed. **File it before uploading a 37 build to Play:** Play
+  Console → Monitor and improve → Policy and programs → App content →
+  Contacts Permission.
 
   **Declaring is the only viable option — migrating to the Android
   Contact Picker is not possible here**, and that is worth understanding
