@@ -116,7 +116,9 @@ interface MessageRepository {
 
     fun sendNewMessages(
         subId: Int, toAddresses: Collection<String>, body: String,
-        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int = 0
+        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int = 0,
+        // false for reactions: a signature after "Loved “…”" stops it being read as a reaction
+        signature: Boolean = true
     ): Collection<Message>
 
     fun sendMessage(message: Message): Collection<Message>
