@@ -25,6 +25,8 @@ import androidx.room.PrimaryKey
 @Entity
 open class PhoneNumber(
     @PrimaryKey var id: Long = 0,
+    // No longer filled (Android 17 removed the column for apps targeting SDK 37); kept so the
+    // database schema doesn't change. Nothing reads it.
     var accountType: String? = "",
     var address: String = "",
     var type: String = "",

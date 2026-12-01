@@ -33,10 +33,12 @@ class CursorToContactImpl @Inject constructor(
 
     companion object {
         val URI = Phone.CONTENT_URI!!
+        // No ACCOUNT_TYPE_AND_DATA_SET (or ACCOUNT_NAME/ACCOUNT_TYPE): Android 17 removes those
+        // columns from contact data for apps targeting SDK 37, and asking for one fails the whole
+        // query, which would leave every conversation showing bare numbers. Nothing read it.
         val PROJECTION = arrayOf(
                 Phone._ID,
                 Phone.LOOKUP_KEY,
-                Phone.ACCOUNT_TYPE_AND_DATA_SET,
                 Phone.NUMBER,
                 Phone.TYPE,
                 Phone.LABEL,
@@ -48,14 +50,13 @@ class CursorToContactImpl @Inject constructor(
 
         const val COLUMN_ID = 0
         const val COLUMN_LOOKUP_KEY = 1
-        const val COLUMN_ACCOUNT_TYPE = 2
-        const val COLUMN_NUMBER = 3
-        const val COLUMN_TYPE = 4
-        const val COLUMN_LABEL = 5
-        const val COLUMN_DISPLAY_NAME = 6
-        const val COLUMN_PHOTO_URI = 7
-        const val COLUMN_STARRED = 8
-        const val CONTACT_LAST_UPDATED = 9
+        const val COLUMN_NUMBER = 2
+        const val COLUMN_TYPE = 3
+        const val COLUMN_LABEL = 4
+        const val COLUMN_DISPLAY_NAME = 5
+        const val COLUMN_PHOTO_URI = 6
+        const val COLUMN_STARRED = 7
+        const val CONTACT_LAST_UPDATED = 8
     }
 
     override fun map(from: Cursor) = Contact().apply {
@@ -64,7 +65,6 @@ class CursorToContactImpl @Inject constructor(
         photoUri = from.getString(COLUMN_PHOTO_URI)
         numbers = listOf(PhoneNumber(
                 id = from.getLong(COLUMN_ID),
-                accountType = from.getString(COLUMN_ACCOUNT_TYPE),
                 address = from.getString(COLUMN_NUMBER) ?: "",
                 type = Phone.getTypeLabel(context.resources, from.getInt(COLUMN_TYPE),
                         from.getString(COLUMN_LABEL)).toString(),
