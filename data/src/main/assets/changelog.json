@@ -1,5 +1,22 @@
 [
   {
+    "versionCode": 2284,
+    "versionName": "2.11.0",
+    "added": [
+      "React to a message: long-press it and tap ❤️ 👍 👎 😂 ‼️ ❓, or + for any emoji. iPhones and Google Messages show it as a reaction",
+      "Suggested replies on message notifications, on your phone and a paired watch"
+    ],
+    "improved": [
+      "To select part of a message's text, double-tap it (long-press now opens reactions)",
+      "Long-pressing a picture or voice message shows reactions with a Save button, which opens the usual Save menu",
+      "Built for Android 17"
+    ],
+    "fixed": [
+      "Reactions you typed by hand were shown as the other person's and could replace their reaction",
+      "Contact names would have disappeared on Android 17"
+    ]
+  },
+  {
     "versionCode": 2283,
     "versionName": "2.10.1",
     "fixed": [
