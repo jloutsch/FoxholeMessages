@@ -222,6 +222,13 @@ class MessagesAdapter @Inject constructor(
      * for the reaction row when that leaves just this message selected.
      */
     private fun longPressed(message: Message, row: View, anchor: View, partsList: RecyclerView?, part: View?) {
+        // On an attachment the row can't be shown for (or while other messages are selected), keep
+        // the old long-press: its Save / Save all menu, the only way to save a voice message
+        if (part != null && partsList != null &&
+            (selectionSize > 0 || !ReactionEligibility.canReact(message, conversation?.recipients?.size ?: 1, sendAsGroup))) {
+            partsList.showContextMenuForChild(part)
+            return
+        }
         toggleSelection(message.id)
         row.isActivated = isSelected(message.id)
         val recipients = conversation?.recipients?.size ?: 1

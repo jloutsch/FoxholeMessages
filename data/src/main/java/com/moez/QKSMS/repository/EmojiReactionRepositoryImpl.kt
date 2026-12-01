@@ -230,6 +230,8 @@ class EmojiReactionRepositoryImpl @Inject constructor(
     override fun saveSentReaction(reactionMessageId: Long, targetMessageId: Long, emoji: String, quotedText: String) =
         database.runInTransaction {
             val reactionMessage = database.messageDao().get(reactionMessageId) ?: return@runInTransaction
+            // The send can fail and be marked failed before we get here; leave it as a failed message
+            if (reactionMessage.isFailedMessage()) return@runInTransaction
             val dao = database.emojiReactionDao()
             // Whatever the sync saved for this message (it can parse our own insert first), and
             // any earlier reaction of yours on the same target
@@ -257,6 +259,15 @@ class EmojiReactionRepositoryImpl @Inject constructor(
         message.isEmojiReaction = false
         database.messageDao().upsert(message)
         Timber.i("Reaction message $messageId failed to send; showing it in the thread")
+    }
+
+    override fun rehideSentReaction(messageId: Long) = database.runInTransaction {
+        val message = database.messageDao().get(messageId)
+            ?.let { relations.messages(listOf(it)).firstOrNull() } // MMS text lives in its parts
+            ?.takeIf { it.isMe() && !it.isFailedMessage() && !it.isEmojiReaction }
+            ?: return@runInTransaction
+        val parsed = patterns.parse(message.getText(false)) ?: return@runInTransaction
+        saveEmojiReaction(message, parsed, findTargetMessage(message, parsed))
     }
 
     /** Who a reaction is from: [EmojiReactionRepository.ME] for one you sent, since a sent message only records its recipient. */

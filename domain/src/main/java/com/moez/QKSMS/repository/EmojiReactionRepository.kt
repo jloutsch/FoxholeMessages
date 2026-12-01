@@ -49,8 +49,14 @@ interface EmojiReactionRepository {
     /** A reaction that failed to send goes back into the thread as an ordinary failed message, so it can be retried or deleted. */
     fun unhideFailedReaction(messageId: Long)
 
+    /** A message you sent was marked sent (e.g. a retry): if it's a reaction, hide it and record it again. */
+    fun rehideSentReaction(messageId: Long)
+
     companion object {
-        /** The sender of reactions you send: a sent message only records who it went to. */
-        const val ME = ""
+        /**
+         * The sender of reactions you send: a sent message only records who it went to. Not blank,
+         * since incoming picture messages often have no address.
+         */
+        const val ME = "foxhole:you"
     }
 }

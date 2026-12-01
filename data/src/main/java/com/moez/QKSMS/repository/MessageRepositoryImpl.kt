@@ -727,6 +727,9 @@ open class MessageRepositoryImpl @Inject constructor(
             boxId = if (isSms()) Sms.MESSAGE_TYPE_SENT else Mms.MESSAGE_BOX_SENT
         } ?: return
 
+        // A reaction that failed was shown as a message; once a retry gets it out, hide it again
+        reactions.rehideSentReaction(messageId)
+
         // Update the message in the native ContentProvider
         context.contentResolver.update(
             message.getUri(),

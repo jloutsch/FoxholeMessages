@@ -102,6 +102,38 @@ class SentReactionsTest {
     }
 
     @Test
+    fun retryThatSucceedsHidesTheReactionAgain() {
+        // The retry path (send → mark sent) never goes through the sync, so marking it sent must re-hide it
+        val r = sent(10)
+        repo.rehideSentReaction(r.id)
+        assertFalse(visible(r.id))
+        // Both targets say "ok"; matching by text picks the newer one, which is fine here
+        assertEquals(listOf(EmojiReactionRepository.ME),
+            db.emojiReactionDao().forReactionMessages(listOf(r.id)).map { it.senderAddress })
+    }
+
+    @Test
+    fun fastFailureBeforeSaveLeavesItVisible() {
+        // The send can fail (and be marked failed) before SendReaction records the reaction
+        val r = sent(10, Sms.MESSAGE_TYPE_FAILED)
+        repo.saveSentReaction(r.id, targetA.id, "❤️", "ok")
+        assertTrue(visible(r.id))
+        assertTrue(db.emojiReactionDao().forReactionMessages(listOf(r.id)).isEmpty())
+    }
+
+    @Test
+    fun blankAddressSenderIsNotMe() {
+        // Incoming picture messages often have no address; their reactions aren't yours
+        val theirs = message(11, body = "Liked “ok”", type = "mms").apply {
+            boxId = android.provider.Telephony.Mms.MESSAGE_BOX_INBOX; address = ""
+        }.also { db.messageDao().upsert(it) }
+        repo.saveSentReaction(sent(10).id, targetA.id, "❤️", "ok")
+        repo.saveEmojiReaction(theirs, ParsedEmojiReaction("👍", "ok"), targetA)
+        assertEquals(setOf("👍", "❤️"), reactionsOn(targetA).map { it.emoji }.toSet())
+        assertEquals(1, reactionsOn(targetA).count { it.senderAddress == EmojiReactionRepository.ME })
+    }
+
+    @Test
     fun retrySucceedsHidesItAgain() {
         val r = sent(10, Sms.MESSAGE_TYPE_FAILED)
         db.messageDao().update(db.messageDao().get(r.id)!!.apply { boxId = Sms.MESSAGE_TYPE_SENT })

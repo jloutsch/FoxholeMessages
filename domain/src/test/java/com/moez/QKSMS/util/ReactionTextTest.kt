@@ -19,6 +19,13 @@ class ReactionTextTest {
     }
 
     @Test
+    fun keyboardFormsOfTheFixedEmojiGetTheFixedWording() {
+        // Many keyboards send ❤ and ‼ without the emoji-style marker (U+FE0F)
+        assertEquals("Loved “hi”", ReactionText.build("❤", "hi", null))
+        assertEquals("Emphasized “hi”", ReactionText.build("‼", "hi", null))
+    }
+
+    @Test
     fun genericWording() = assertEquals("Reacted 🎉 to “hi”", ReactionText.build("🎉", "hi", null))
 
     @Test

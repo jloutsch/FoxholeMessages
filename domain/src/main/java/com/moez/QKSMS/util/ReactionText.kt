@@ -10,7 +10,7 @@ object ReactionText {
     /** The reactions offered on long-press, in order. Same strings as EmojiReactionPatterns uses. */
     val ROW: List<String> = listOf("❤️", "👍", "👎", "😂", "‼️", "❓")
 
-    /** Longer quotes are cut to MAX_QUOTE - 1 characters plus "…", so a reaction stays one SMS. */
+    /** Longer quotes are cut to MAX_QUOTE - 1 characters plus "…", so a long message isn't sent back in full. */
     const val MAX_QUOTE = 100
 
     private val VERBS = mapOf(
@@ -25,8 +25,12 @@ object ReactionText {
     fun build(emoji: String, targetText: String, attachmentType: String?): String {
         val text = targetText.trim()
         val target = if (text.isNotEmpty()) "“${quote(text)}”" else attachmentPhrase(attachmentType)
-        return VERBS[emoji]?.let { verb -> "$verb $target" } ?: "Reacted $emoji to $target"
+        return VERBS[canonical(emoji)]?.let { verb -> "$verb $target" } ?: "Reacted $emoji to $target"
     }
+
+    /** [emoji] as written in [ROW] when it's one of those without the emoji-style marker (U+FE0F), as keyboards often send ❤ and ‼. */
+    fun canonical(emoji: String): String =
+        ROW.firstOrNull { it.replace("\uFE0F", "") == emoji.replace("\uFE0F", "") } ?: emoji
 
     /** The first emoji in [input], with its skin tone, variation selector or joined parts; null if it doesn't start with one. */
     fun firstEmoji(input: String): String? {

@@ -30,8 +30,10 @@ class SendReaction @Inject constructor(
             return false
         }
 
+        // ❤ typed without the emoji-style marker is the same reaction as the row's ❤️
+        val emoji = ReactionText.canonical(params.emoji)
         val targetText = target.getText(false)
-        val text = ReactionText.build(params.emoji, targetText, ReactionEligibility.attachmentType(target))
+        val text = ReactionText.build(emoji, targetText, ReactionEligibility.attachmentType(target))
         // The quoted part as sent (possibly cut), which is what the recipient's app will match on
         val quoted = text.substringAfter('“', "").substringBeforeLast('”', "")
 
@@ -46,12 +48,19 @@ class SendReaction @Inject constructor(
             return false
         }
 
-        reactions.saveSentReaction(reactionMessage.id, target.id, params.emoji, quoted)
+        reactions.saveSentReaction(reactionMessage.id, target.id, emoji, quoted)
 
         val threadIds = sent.map { it.threadId }.distinct()
+        // The reaction is now the conversation's latest message; give it the conversation's
+        // category, or reacting to a bank text would move that thread to Personal
+        try {
+            messageRepo.inheritReplyCategories(threadIds)
+        } catch (e: Exception) {
+            Timber.e(e, "re-sorting after reaction failed")
+        }
         conversationRepo.updateConversations(threadIds)
         markRead.execute(threadIds)
-        Timber.i("Sent reaction ${params.emoji} to message ${target.id} as message ${reactionMessage.id} (length ${text.length})")
+        Timber.i("Sent reaction $emoji to message ${target.id} as message ${reactionMessage.id} (length ${text.length})")
         return true
     }
 }
