@@ -18,7 +18,11 @@ import dev.octoshrimpy.quik.util.ReactionText
  * A long-press asking for the reaction row: [anchor] is the bubble or the pressed attachment; for
  * an attachment, [partsList] and [part] let the row's Save button open that part's Save menu.
  */
-data class ReactionRequest(val messageId: Long, val anchor: View, val partsList: RecyclerView?, val part: View?)
+data class ReactionRequest(
+    val messageId: Long, val anchor: View, val partsList: RecyclerView?, val part: View?,
+    /** Your messages sit on the right, so the row lines up with the bubble's right edge */
+    val alignEnd: Boolean,
+)
 
 /** The row of reactions shown over a long-pressed message (fork issue #162). */
 class ReactionPopup(private val context: Context) {
@@ -31,7 +35,7 @@ class ReactionPopup(private val context: Context) {
      * Shows the row above [anchor], or below it when there's no room above. [showSave] adds the ⤓
      * button for attachments, whose long-press used to open the Save menu directly.
      */
-    fun show(anchor: View, showSave: Boolean, onEmoji: (String) -> Unit, onMore: () -> Unit, onSave: () -> Unit) {
+    fun show(anchor: View, alignEnd: Boolean, showSave: Boolean, onEmoji: (String) -> Unit, onMore: () -> Unit, onSave: () -> Unit) {
         dismiss()
         val binding = ReactionPopupBinding.inflate(LayoutInflater.from(context))
 
@@ -67,7 +71,7 @@ class ReactionPopup(private val context: Context) {
         val y = if (above > statusBarAllowance()) above else location[1] + anchor.height + gap
         // Line the row up with the bubble's side: incoming messages are on the left, yours on the right
         val screenWidth = context.resources.displayMetrics.widthPixels
-        val x = (location[0] + anchor.width / 2 - content.measuredWidth / 2)
+        val x = (if (alignEnd) location[0] + anchor.width - content.measuredWidth else location[0])
             .coerceIn(dp(8), (screenWidth - content.measuredWidth - dp(8)).coerceAtLeast(dp(8)))
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
         window = popup

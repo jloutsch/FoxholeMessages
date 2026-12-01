@@ -37,10 +37,10 @@ class SendReaction @Inject constructor(
         // The quoted part as sent (possibly cut), which is what the recipient's app will match on
         val quoted = text.substringAfter('“', "").substringBeforeLast('”', "")
 
-        // No delay (one deliberate tap) and no signature (it would stop the text being read as a reaction)
+        // No delay (one deliberate tap); no signature, and hidden from the thread from the start
         val sent = messageRepo.sendNewMessages(
             params.subId, conversation.recipients.map { it.address }, text, listOf(),
-            sendAsGroup = true, delayMs = 0, signature = false
+            sendAsGroup = true, delayMs = 0, asReaction = true
         )
         val reactionMessage = sent.firstOrNull()
         if (reactionMessage == null) {

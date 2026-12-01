@@ -318,7 +318,7 @@ open class MessageRepositoryImpl @Inject constructor(
         return telephonyMarkSeenRead(null, false, threadIds)
     }
 
-    private fun syncProviderMessage(uri: Uri, sendAsGroup: Boolean): Message? {
+    private fun syncProviderMessage(uri: Uri, sendAsGroup: Boolean, asReaction: Boolean = false): Message? {
         // if uri doesn't have valid type
         val type = when {
             uri.toString().contains(TYPE_MMS) -> TYPE_MMS
@@ -343,6 +343,8 @@ open class MessageRepositoryImpl @Inject constructor(
 
             cursorToMessage.map(Pair(cursor, CursorToMessage.MessageColumns(cursor))).apply {
                 this.sendAsGroup = sendAsGroup
+                // Hidden from its first save, so a reaction never shows as a "Loved …" bubble
+                if (asReaction) isEmojiReaction = true
 
                 if (isMms()) {
                     parts = cursorToPart.getPartsCursor(contentId)
@@ -357,7 +359,7 @@ open class MessageRepositoryImpl @Inject constructor(
 
     override fun sendNewMessages(
         subId: Int, toAddresses: Collection<String>, body: String,
-        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int, signature: Boolean
+        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int, asReaction: Boolean
     ): Collection<Message> {
         Timber.v("sending message(s)")
 
@@ -524,7 +526,7 @@ open class MessageRepositoryImpl @Inject constructor(
         // 3 stage sending process - stage 1, create records in os provider
         val group = (sendAsGroup && (toAddresses.size > 1))
         val messageUri = QkTransaction.createMessage(
-            context, subId, body, if (signature) prefs.signature.get() else "",
+            context, subId, body, if (asReaction) "" else prefs.signature.get(),
             toAddresses.map(phoneNumberUtils::normalizeNumber).toTypedArray(),
             parts, group, prefs.longAsMms.get()
         )
@@ -534,7 +536,7 @@ open class MessageRepositoryImpl @Inject constructor(
             return listOf()
         }
 
-        val message = syncProviderMessage(messageUri, group)
+        val message = syncProviderMessage(messageUri, group, asReaction)
         if (message == null) {
             Timber.v("sync message failed for uri $messageUri")
             return listOf()

@@ -81,6 +81,7 @@ import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
 import dev.octoshrimpy.quik.util.ReactionEligibility
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import timber.log.Timber
 import java.util.*
@@ -208,9 +209,19 @@ class MessagesAdapter @Inject constructor(
                     }
                 }
             }
+            // The row sits over the bubble: the text when there is some, else the attachments
+            fun bubble() = if (body.isVisible) body else parts
             view.setOnLongClickListener {
                 getItem(bindingAdapterPosition)?.let { message ->
-                    longPressed(message, view, anchor = view, partsList = null, part = null)
+                    longPressed(message, view, anchor = bubble(), partsList = null, part = null)
+                }
+                true
+            }
+            // Long-press on the text itself selects the message too (it used to start text
+            // selection); double-tap still selects text, which Android does for selectable text
+            body.setOnLongClickListener {
+                getItem(bindingAdapterPosition)?.let { message ->
+                    longPressed(message, view, anchor = body, partsList = null, part = null)
                 }
                 true
             }
@@ -233,7 +244,7 @@ class MessagesAdapter @Inject constructor(
         row.isActivated = isSelected(message.id)
         val recipients = conversation?.recipients?.size ?: 1
         if (selectionSize == 1 && isSelected(message.id) && ReactionEligibility.canReact(message, recipients, sendAsGroup)) {
-            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part))
+            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part, alignEnd = message.isMe()))
         }
     }
 
