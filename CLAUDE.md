@@ -580,14 +580,20 @@ Went through every "apps targeting 17" change on developer.android.com against t
   would have failed the whole contacts query (names gone everywhere). Nothing read it, so it was
   removed from the query; `PhoneNumber.accountType` stays only to avoid a schema change
   (`ContactProjectionTest`).
-- **Not verified: SMS OTP protection.** For apps targeting 37, SMS containing a one-time code is
-  withheld for three hours (`SMS_RECEIVED_ACTION` not sent, SMS provider queries filtered). The pages
-  exempt "the default SMS assistant app" and say the default SMS handler *was* exempt before; they
-  don't say whether `SMS_DELIVER` (what this app receives) is delayed. Check on an Android 17 phone
-  that a code text arrives at once, and that Settings → Sync keeps a code received minutes earlier.
+- **SMS OTP protection: the default SMS app is not delayed (verified).** For apps targeting 37, SMS
+  containing a one-time code is withheld for three hours (`SMS_RECEIVED_ACTION` not sent, SMS
+  provider queries filtered); the pages don't say whether the default SMS app is exempt. Checked on
+  the S23+ (Android 17, One UI 9) with a targeting-37 debug build set as default, 2026-11-30: a real
+  login-code text reached `SmsReceivedReceiver` in the same second the phone network delivered it,
+  sorted into Transactions with a notification. Not checked: whether a full sync (Settings → Sync)
+  as a targeting-37 default app keeps a code received in the previous three hours.
+- **Also verified there:** contact names in the inbox and the new-message list, receiving a normal
+  text with its notification, sending (it went out as MMS, marked sent), and switching the default
+  back to the release app (its sync kept stars).
 - **Not verified: background audio.** Audio focus from the background now fails for targeting apps.
   `SpeakManager` (widget/notification "speak") requests focus only to duck other audio; the speech
-  itself comes from the TTS engine, so the expected effect is no ducking, not silence.
+  itself comes from the TTS engine, so the expected effect is no ducking, not silence. Skipped on the
+  phone: it needs a notification button turned on and reads a message aloud.
 - Not affected: widget bitmap limit (the widget's own `RemoteViews` set no bitmaps), `MessageQueue` or
   static-final reflection (only `PhotoViewAttacher`'s instance fields), `IntentSender` background
   starts (no `ActivityOptions`), content capture, native libraries (none since 2.9.0), local network,
