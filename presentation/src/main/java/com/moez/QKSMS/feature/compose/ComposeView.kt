@@ -72,6 +72,8 @@ interface ComposeView : QkView<ComposeState> {
     val clearCurrentMessageIntent: MutableSharedFlow<Boolean>
     val messageLinkAskIntent: Flow<Uri>
     val reactionClickIntent: MutableSharedFlow<Long>
+    /** A reaction picked from the long-press row: (message id, emoji) */
+    val reactionSelectedIntent: MutableSharedFlow<Pair<Long, String>>
     val speechRecogniserIntent: Flow<Unit>
     val shadeIntent: Flow<Unit>
     val recordAudioStartStopRecording: MutableSharedFlow<Boolean>

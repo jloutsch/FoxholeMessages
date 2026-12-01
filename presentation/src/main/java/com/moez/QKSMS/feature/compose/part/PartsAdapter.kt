@@ -59,6 +59,12 @@ class PartsAdapter @Inject constructor(
         }
     }
 
+    /**
+     * Long-press on a part. Set, it replaces the Save context menu the part's list would otherwise
+     * open: the reaction row shows instead, with a Save button that opens that menu (#162).
+     */
+    var onLongPress: ((partView: View) -> Unit)? = null
+
     private lateinit var message: Message
     private var previous: Message? = null
     private var next: Message? = null
@@ -109,6 +115,8 @@ class PartsAdapter @Inject constructor(
             binder.audioState = audioState!!
 
         binder.bindPart(holder, part, message, canGroupWithPrevious, canGroupWithNext)
+
+        onLongPress?.let { longPress -> holder.itemView.setOnLongClickListener { view -> longPress(view); true } }
     }
 
     override fun getItemViewType(position: Int): Int {

@@ -80,6 +80,8 @@ import dev.octoshrimpy.quik.databinding.MessageListItemInBinding
 import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
+import dev.octoshrimpy.quik.util.ReactionEligibility
+import androidx.recyclerview.widget.RecyclerView
 import timber.log.Timber
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -120,6 +122,12 @@ class MessagesAdapter @Inject constructor(
     val resendClicks = events<Long>()
     val partContextMenuRegistrar = events<View>()
     val reactionClicks = events<Long>()
+
+    /** A long-press that left exactly one message selected, on a message that can be reacted to (#162). */
+    val reactionRequests = events<ReactionRequest>()
+
+    /** Whether this conversation sends to a group as one message; groups sent as separate texts get no reactions. */
+    var sendAsGroup = true
 
     var threadData: Pair<Conversation, List<Message>>? = null
         set(value) {
@@ -201,12 +209,31 @@ class MessagesAdapter @Inject constructor(
                 }
             }
             view.setOnLongClickListener {
-                getItem(bindingAdapterPosition)?.let {
-                    toggleSelection(it.id)
-                    view.isActivated = isSelected(it.id)
+                getItem(bindingAdapterPosition)?.let { message ->
+                    longPressed(message, view, anchor = view, partsList = null, part = null)
                 }
                 true
             }
+        }
+    }
+
+    /**
+     * Long-press on a message or one of its attachments: toggles its selection as before, and asks
+     * for the reaction row when that leaves just this message selected.
+     */
+    private fun longPressed(message: Message, row: View, anchor: View, partsList: RecyclerView?, part: View?) {
+        // On an attachment the row can't be shown for (or while other messages are selected), keep
+        // the old long-press: its Save / Save all menu, the only way to save a voice message
+        if (part != null && partsList != null &&
+            (selectionSize > 0 || !ReactionEligibility.canReact(message, conversation?.recipients?.size ?: 1, sendAsGroup))) {
+            partsList.showContextMenuForChild(part)
+            return
+        }
+        toggleSelection(message.id)
+        row.isActivated = isSelected(message.id)
+        val recipients = conversation?.recipients?.size ?: 1
+        if (selectionSize == 1 && isSelected(message.id) && ReactionEligibility.canReact(message, recipients, sendAsGroup)) {
+            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part))
         }
     }
 
@@ -482,6 +509,7 @@ class MessagesAdapter @Inject constructor(
             contextMenuValue = message.id
             // part clicks get passed back to compose view model
             setPartListeners(onClick = { partClicks.tryEmit(it) }, onSave = { partSaveClicks.tryEmit(it) })
+            onLongPress = { partView -> longPressed(message, holder.itemView, anchor = partView, partsList = parts, part = partView) }
         }
 
         showEmojiReactions(reactions, reactionText, message)

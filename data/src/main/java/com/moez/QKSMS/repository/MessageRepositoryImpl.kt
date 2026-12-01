@@ -357,7 +357,7 @@ open class MessageRepositoryImpl @Inject constructor(
 
     override fun sendNewMessages(
         subId: Int, toAddresses: Collection<String>, body: String,
-        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int
+        attachments: Collection<Attachment>, sendAsGroup: Boolean, delayMs: Int, signature: Boolean
     ): Collection<Message> {
         Timber.v("sending message(s)")
 
@@ -524,7 +524,7 @@ open class MessageRepositoryImpl @Inject constructor(
         // 3 stage sending process - stage 1, create records in os provider
         val group = (sendAsGroup && (toAddresses.size > 1))
         val messageUri = QkTransaction.createMessage(
-            context, subId, body, prefs.signature.get(),
+            context, subId, body, if (signature) prefs.signature.get() else "",
             toAddresses.map(phoneNumberUtils::normalizeNumber).toTypedArray(),
             parts, group, prefs.longAsMms.get()
         )
@@ -727,6 +727,9 @@ open class MessageRepositoryImpl @Inject constructor(
             boxId = if (isSms()) Sms.MESSAGE_TYPE_SENT else Mms.MESSAGE_BOX_SENT
         } ?: return
 
+        // A reaction that failed was shown as a message; once a retry gets it out, hide it again
+        reactions.rehideSentReaction(messageId)
+
         // Update the message in the native ContentProvider
         context.contentResolver.update(
             message.getUri(),
@@ -749,6 +752,9 @@ open class MessageRepositoryImpl @Inject constructor(
             boxId = failedBox
             errorCode = resultCode
         }
+
+        // A reaction you sent is hidden from the thread; if it failed, show it so it can be retried
+        if (message.isEmojiReaction) reactions.unhideFailedReaction(messageId)
 
         if (message.isSms()) {
             // Update the message in the native ContentProvider

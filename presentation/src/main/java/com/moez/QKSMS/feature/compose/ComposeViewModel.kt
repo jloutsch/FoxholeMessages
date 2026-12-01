@@ -91,6 +91,8 @@ import dev.octoshrimpy.quik.interactor.MarkRead
 import dev.octoshrimpy.quik.interactor.SendExistingMessage
 import dev.octoshrimpy.quik.interactor.SaveImage
 import dev.octoshrimpy.quik.interactor.SendNewMessage
+import dev.octoshrimpy.quik.interactor.SendReaction
+import dev.octoshrimpy.quik.repository.EmojiReactionRepository
 import dev.octoshrimpy.quik.manager.ActiveConversationManager
 import dev.octoshrimpy.quik.manager.PermissionManager
 import dev.octoshrimpy.quik.model.Attachment
@@ -149,6 +151,7 @@ class ComposeViewModel @Inject constructor(
     private val prefs: Preferences,
     private val sendExistingMessage: SendExistingMessage,
     private val sendNewMessage: SendNewMessage,
+    private val sendReaction: SendReaction,
     private val subscriptionManager: SubscriptionManagerCompat,
     private val saveImage: SaveImage,
 ) : QkViewModel<ComposeView, ComposeState>(ComposeState(
@@ -824,11 +827,22 @@ class ComposeViewModel @Inject constructor(
         view.messageLinkAskIntent.collectIn(view.bindScope) { view.showMessageLinkAskDialog(it) }
 
         // Show reaction details popup
+        // A reaction picked from the long-press row (#162): sent at once, with no send delay
+        view.reactionSelectedIntent.collectIn(view.bindScope) { (messageId, emoji) ->
+            if (!permissionManager.isDefaultSms()) return@collectIn view.requestDefaultSms()
+            if (!permissionManager.hasSendSms()) return@collectIn view.requestSmsPermission()
+            val conv = latestConversation ?: return@collectIn
+            val subId = state.value.subscription?.subscriptionId ?: -1
+            sendReaction.execute(SendReaction.Params(subId, conv.id, messageId, emoji))
+        }
+
         view.reactionClickIntent.collectIn(view.bindScope) { messageId ->
             val message = withContext(Dispatchers.IO) { messageRepo.getMessage(messageId) } ?: return@collectIn
             val conv = latestConversation ?: return@collectIn
             val reactions = message.emojiReactions.map { reaction ->
-                val contactName = conv.recipients
+                val contactName = if (reaction.senderAddress == EmojiReactionRepository.ME) {
+                    context.getString(R.string.reactions_you)
+                } else conv.recipients
                     .firstOrNull { recipient ->
                         phoneNumberUtils.compare(recipient.address, reaction.senderAddress)
                     }

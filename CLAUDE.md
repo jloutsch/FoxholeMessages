@@ -223,7 +223,9 @@ broken version of the code it covers. What's covered, and the past failure each 
   categories and the sync data-saving list (`SortingAndSyncDataTest` — **fails if a new `Message`
   field isn't classified**, enforcing the "app-only fields must survive sync" rule below); delivery
   report outcomes (`DeliveryReportStatusTest`); the contacts query not asking for a column Android 17
-  removed (`ContactProjectionTest`); restore skipping messages already on the phone
+  removed (`ContactProjectionTest`); sent reactions credited to you, kept on their target, and shown
+  again when they fail (`SentReactionsTest`), and every reaction the app sends read back by its own
+  patterns (`ReactionRoundTripTest`); restore skipping messages already on the phone
   (`RestoreDuplicatesTest`); and `SilentFailureGuardsTest`, which reads the source to check settings
   whose loss breaks a feature with no error — the delivery PendingIntent staying mutable, MMS download
   results going to the manifest receiver, `PushReceiver` passing `goAsync()`.
@@ -1541,6 +1543,30 @@ list**, which is the thing to know before touching that area:
 - **The Starred badge counts every starred message** (`getStarredCount`, #77) and shows even at 0;
   the other tabs count unread conversations and hide 0 (`Tab.badgeText`). The unread-only count was
   nearly always 0 because people star messages they've already read.
+
+### Sending reactions (#162, verified on the S23+ 2026-11-30)
+
+Long-press a message (beside the bubble: long-pressing the text itself selects text, as upstream has
+done since Feb 2025) → a row of ❤️ 👍 👎 😂 ‼️ ❓ ＋ over it; on an attachment the row also has ⤓ Save,
+which opens the part's Save menu. Tapping sends the iPhone text form (`ReactionText`: `Loved “…”`,
+`Reacted 🎉 to “…”`, `Loved an image`; quotes over 100 characters cut to 99 + `…`) through
+`SendReaction`, with no signature and no send delay. Design and plan: `docs/superpowers/`.
+
+- **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
+  because a sent message only records its recipient; before this a reaction you typed by hand was
+  credited to the other person and replaced their reaction. Not blank: incoming MMS often have a
+  blank address. `EMOJI_REPARSE_VERSION` 5 re-credits old ones.
+- **The sent reaction keeps the message you picked** (`saveSentReaction`); the sync's text lookup
+  doesn't move it. A full reparse (every full sync and restore) can: to the newest of several
+  messages with the same text, or the latest picture. Accepted, as for received reactions.
+- **A failed reaction is shown** as an ordinary failed bubble (`markFailed` → `unhideFailedReaction`);
+  a successful retry hides it again (`markSent` → `rehideSentReaction`).
+- **No row** for reactions, sending/failed messages, undownloaded MMS, Trash, or groups with "send as
+  group" off (`ReactionEligibility`). The reaction inherits the conversation's category, so reacting
+  doesn't move a thread to Personal.
+- Checked on the S23+ in a one-to-one thread: text and picture reactions sent, chips shown, "You" in
+  the reactions list, Save menu from ⤓, row closes on a second selection. **Not checked:** a group
+  thread, and how iPhones / Google Messages show the generic `Reacted 🎉 to …` form.
 
 ### Reactions to pictures (verified 2026-11-21)
 

@@ -86,6 +86,8 @@ abstract class QkListAdapter<T : Any, VH : QkViewHolder>(
 
     protected fun isSelected(id: Long): Boolean = selection.contains(id)
 
+    protected val selectionSize: Int get() = selection.size
+
     fun clearSelection() {
         selection.clear()
         selectionChanges.tryEmit(selection.toList())

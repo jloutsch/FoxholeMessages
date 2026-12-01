@@ -113,7 +113,8 @@ class MainViewModel @Inject constructor(
     private var latestArchived: List<Conversation>? = null
     companion object {
         // Bump to re-run the emoji reaction reparse once on every device's next launch
-        private const val EMOJI_REPARSE_VERSION = 4
+        // 5: reactions you sent (typed by hand before #162) are now credited to you, not the recipient
+        private const val EMOJI_REPARSE_VERSION = 5
     }
 
     private var lastArchivedThreadIds = listOf<Long>(0)
