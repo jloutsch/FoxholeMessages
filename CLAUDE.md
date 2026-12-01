@@ -1546,9 +1546,11 @@ list**, which is the thing to know before touching that area:
 
 ### Sending reactions (#162, verified on the S23+ 2026-11-30)
 
-Long-press a message (beside the bubble: long-pressing the text itself selects text, as upstream has
-done since Feb 2025) → a row of ❤️ 👍 👎 😂 ‼️ ❓ ＋ over it; on an attachment the row also has ⤓ Save,
-which opens the part's Save menu. Tapping sends the iPhone text form (`ReactionText`: `Loved “…”`,
+Long-press a message, its text or an attachment → a row of ❤️ 👍 👎 😂 ‼️ ❓ ＋ over it, lined up with
+the bubble's side; on an attachment the row also has ⤓ Save, which opens the part's Save menu.
+**Double-tap the text to select text** (long-press used to do that until 2.11.0). Android doesn't do
+this by itself for selectable text: `MessagesAdapter` watches for the double-tap and asks the text
+for a long-press, which its long-press listener then leaves to Android's word selection. Tapping sends the iPhone text form (`ReactionText`: `Loved “…”`,
 `Reacted 🎉 to “…”`, `Loved an image`; quotes over 100 characters cut to 99 + `…`) through
 `SendReaction`, with no signature and no send delay. Design and plan: `docs/superpowers/`.
 
@@ -1564,6 +1566,8 @@ which opens the part's Save menu. Tapping sends the iPhone text form (`ReactionT
 - **No row** for reactions, sending/failed messages, undownloaded MMS, Trash, or groups with "send as
   group" off (`ReactionEligibility`). The reaction inherits the conversation's category, so reacting
   doesn't move a thread to Personal.
+- **Suggested replies** (#169): the notification reply action allows generated replies, so Android and
+  a paired watch can offer them (`NotificationRepliesTest`).
 - Checked on the S23+ in a one-to-one thread: text and picture reactions sent, chips shown, "You" in
   the reactions list, Save menu from ⤓, row closes on a second selection. **Not checked:** a group
   thread, and how iPhones / Google Messages show the generic `Reacted 🎉 to …` form.

@@ -41,7 +41,10 @@ import android.text.style.ClickableSpan
 import android.text.style.StyleSpan
 import android.text.style.URLSpan
 import android.text.util.Linkify
+import android.annotation.SuppressLint
+import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -81,6 +84,7 @@ import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
 import dev.octoshrimpy.quik.util.ReactionEligibility
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import timber.log.Timber
 import java.util.*
@@ -164,6 +168,9 @@ class MessagesAdapter @Inject constructor(
         audioState.viewHolder = null
     }
 
+    // The text's touch listener only watches for double-taps and returns false, so the text's own
+    // click handling (and performClick) still runs
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): QkViewHolder {
         // Use the parent's context to inflate the layout, otherwise link clicks will crash the app
         val inflater = LayoutInflater.from(parent.context)
@@ -208,12 +215,37 @@ class MessagesAdapter @Inject constructor(
                     }
                 }
             }
+            // The row sits over the bubble: the text when there is some, else the attachments
+            fun bubble() = if (body.isVisible) body else parts
             view.setOnLongClickListener {
                 getItem(bindingAdapterPosition)?.let { message ->
-                    longPressed(message, view, anchor = view, partsList = null, part = null)
+                    longPressed(message, view, anchor = bubble(), partsList = null, part = null)
                 }
                 true
             }
+            // Long-press on the text itself selects the message too (it used to start text
+            // selection). Double-tap selects text instead: it asks the text for a long-press,
+            // which this listener then leaves to Android's own word selection.
+            var selectTextNext = false
+            body.setOnLongClickListener {
+                if (selectTextNext) {
+                    selectTextNext = false
+                    return@setOnLongClickListener false
+                }
+                getItem(bindingAdapterPosition)?.let { message ->
+                    longPressed(message, view, anchor = body, partsList = null, part = null)
+                }
+                true
+            }
+            val doubleTaps = GestureDetector(body.context, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    selectTextNext = true
+                    body.performLongClick(e.x, e.y)
+                    return true
+                }
+            })
+            // Only watches: the text still gets every touch, so links and selection handles work
+            body.setOnTouchListener { _, event -> doubleTaps.onTouchEvent(event); false }
         }
     }
 
@@ -233,7 +265,7 @@ class MessagesAdapter @Inject constructor(
         row.isActivated = isSelected(message.id)
         val recipients = conversation?.recipients?.size ?: 1
         if (selectionSize == 1 && isSelected(message.id) && ReactionEligibility.canReact(message, recipients, sendAsGroup)) {
-            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part))
+            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part, alignEnd = message.isMe()))
         }
     }
 

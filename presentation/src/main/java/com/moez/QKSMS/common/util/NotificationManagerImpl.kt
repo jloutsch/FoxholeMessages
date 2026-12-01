@@ -567,6 +567,8 @@ class NotificationManagerImpl @Inject constructor(
         return NotificationCompat.Action.Builder(R.drawable.ic_reply_white_24dp, title, replyPI)
                 .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
                 .setShowsUserInterface(false)
+                // Lets Android and a paired watch offer suggested replies (#169)
+                .setAllowGeneratedReplies(true)
                 .addRemoteInput(remoteInput.build())
                 .build()
     }

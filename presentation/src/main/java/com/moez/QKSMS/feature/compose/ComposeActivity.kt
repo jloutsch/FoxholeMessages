@@ -478,6 +478,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
         val partsList = request.partsList
         reactionPopup.show(
             anchor = request.anchor,
+            alignEnd = request.alignEnd,
             showSave = part != null && partsList != null,
             onEmoji = { emoji -> sendReaction(request.messageId, emoji) },
             onMore = { askForAnyEmoji(request.messageId) },
