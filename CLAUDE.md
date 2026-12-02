@@ -1567,14 +1567,17 @@ for a long-press, which its long-press listener then leaves to Android's word se
   group" off (`ReactionEligibility`). The reaction inherits the conversation's category, so reacting
   doesn't move a thread to Personal.
 - **Suggested replies** (#169): the notification reply action allows generated replies, so Android and
-  a paired watch can offer them (`NotificationRepliesTest`).
+  a paired watch can offer them (`NotificationRepliesTest`). Checked on the S23+ 2026-12-01 with
+  "Suggest actions and replies" on: a question text showed three reply chips.
 - Checked on the S23+ in a one-to-one thread: text and picture reactions sent, chips shown, "You" in
   the reactions list, Save menu from ⤓, row closes on a second selection.
 - **On iPhones (checked 2026-11-30 with 2.11.0):** 👍, 👎 and ❤️ on text messages arrived as real
   tapbacks. A ❤️ on a picture arrived as the text "Loved an image": SMS can't say which picture,
   so the iPhone has nothing to attach it to. iPhones send the same text themselves, and no SMS
-  wording is known that does better, so this is a limit, not a bug. **Not checked:** a group
-  thread, Google Messages, and the generic `Reacted 🎉 to …` form.
+  wording is known that does better, so this is a limit, not a bug.
+- **Also checked 2026-12-01 with 2.11.0:** a reaction showed as an emoji reaction for a Google
+  Messages user, reactions worked in a group thread, and an emoji picked with ＋ (the
+  `Reacted … to …` form) worked too.
 
 ### Reactions to pictures (verified 2026-11-21)
 
