@@ -534,8 +534,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
 
-    /** Back and Up end here. A bubble overrides this to collapse instead of finishing, which would dismiss it. */
-    protected open fun close() {
+    /**
+     * Back and Up end here, and so does a deleted or unloadable thread (hasError). A bubble overrides
+     * this to collapse instead of finishing, which would dismiss it.
+     */
+    override fun close() {
         finish()
     }
 

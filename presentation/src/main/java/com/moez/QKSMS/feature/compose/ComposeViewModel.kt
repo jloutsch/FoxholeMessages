@@ -1226,7 +1226,10 @@ class ComposeViewModel @Inject constructor(
                             searchSelection.emit(-1)
                             newState { copy(query = "", searching = false, searchSelectionId = -1) }
                         }
-                        else -> newState { copy(hasError = true) }
+                        // Closed directly, not through the error flag in the state: that flag stays in
+                        // this view model, and a bubble is folded and shown again, so a leftover flag
+                        // would fold it on the next render
+                        else -> view.close()
                     }
                 }
 

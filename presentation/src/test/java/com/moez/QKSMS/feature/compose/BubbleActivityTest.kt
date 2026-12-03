@@ -49,9 +49,24 @@ class BubbleActivityTest {
         val block = render.substringAfter("if (state.hasError) {").substringBefore("}")
         assertTrue("render must call close() on hasError", block.contains("close()"))
         assertFalse("render must not finish() on hasError", block.contains("finish()"))
-        assertTrue(compose.contains("protected open fun close() {\n        finish()"))
+        assertTrue(compose.contains("override fun close() {\n        finish()"))
         val bubble = File("src/main/java/com/moez/QKSMS/feature/compose/BubbleActivity.kt").readText()
         assertTrue(bubble.contains("override fun close()"))
         assertTrue(bubble.contains("moveTaskToBack(true)"))
+    }
+
+    /**
+     * Back used to set hasError, which stays in the view model. A bubble folds instead of finishing and
+     * is shown again later, so the leftover flag folded it again on the next render and, after Android
+     * rebuilt the screen (a Font size change), left it blank (seen on the S23+, 2026-12-03).
+     */
+    @Test
+    fun backClosesTheScreenWithoutLeavingAFlagBehind() {
+        val viewModel = File("src/main/java/com/moez/QKSMS/feature/compose/ComposeViewModel.kt").readText()
+        val back = viewModel.substringAfter("// Navigate back").substringBefore("// Delete the message")
+        assertTrue("Back must call view.close()", back.contains("view.close()"))
+        assertFalse("Back must not set hasError", back.contains("hasError"))
+        val view = File("src/main/java/com/moez/QKSMS/feature/compose/ComposeView.kt").readText()
+        assertTrue("ComposeView must declare close()", view.contains("fun close()"))
     }
 }
