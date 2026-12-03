@@ -534,9 +534,14 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
 
+    /** Back and Up end here. A bubble overrides this to collapse instead of finishing, which would dismiss it. */
+    protected open fun close() {
+        finish()
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
-            finish()
+            close()
             return
         }
 
