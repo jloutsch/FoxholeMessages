@@ -56,6 +56,23 @@ class BubbleActivityTest {
     }
 
     /**
+     * Stock Android 11 and 12 don't fold a bubble whose task is moved back (checked on emulators,
+     * 2026-12-03, #188); they fold it when Back reaches the system at the task's root. Android 17 on
+     * One UI folds it on moveTaskToBack (checked on the S23+).
+     */
+    @Test
+    fun androidTwelveAndOlderFoldTheBubbleThroughSystemBack() {
+        val bubble = File("src/main/java/com/moez/QKSMS/feature/compose/BubbleActivity.kt").readText()
+        val close = bubble.substringAfter("override fun close()").substringBefore("\n    }\n")
+        assertTrue(close.contains("Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU"))
+        assertTrue(close.contains("passBackToSystem()"))
+        val base = File("src/main/java/com/moez/QKSMS/common/base/QkActivity.kt").readText()
+        val pass = base.substringAfter("fun passBackToSystem()").substringBefore("\n    }\n")
+        assertTrue("must step aside so Back reaches the system", pass.contains("isEnabled = false"))
+        assertTrue(pass.contains("onBackPressedDispatcher.onBackPressed()"))
+    }
+
+    /**
      * Back used to set hasError, which stays in the view model. A bubble folds instead of finishing and
      * is shown again later, so the leftover flag folded it again on the next render and, after Android
      * rebuilt the screen (a Font size change), left it blank (seen on the S23+, 2026-12-03).
