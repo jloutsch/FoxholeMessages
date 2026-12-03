@@ -1602,7 +1602,9 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   Mark read in the shade with the app in the background, clears the shade and keeps the bubble.
   Deleting the thread cancels its notification outright, which removes the bubble
   (`DeleteConversations`, found in QA of PR #185).
-- **Back folds the bubble** (`BubbleActivity.close()` = `moveTaskToBack`). Back calls
+- **Back folds the bubble** (`BubbleActivity.close()`): `moveTaskToBack` on Android 13+, but stock
+  Android 11 and 12 ignore that for a bubble's task and fold it only when Back reaches the system
+  at the task's root, so there the bubble passes Back on (`QkActivity.passBackToSystem`). Back calls
   `ComposeView.close()` directly: it used to set `hasError`, which stayed in the view model and
   left a folded bubble blank after Android rebuilt the screen (a Font size change, #182).
 - **Picking a photo can restart the app** straight into the bubble (Android frees memory while the
@@ -1618,7 +1620,12 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   Up arrow folds the bubble like Back, a link opens the browser full screen and folds the bubble,
   Details opens full screen. Turning the setting off leaves an open bubble until the next text in
   that thread, which arrives as a normal notification instead (accepted as the intended
-  behaviour). Not checked: Android 11/12 phones (#188).
+  behaviour).
+- **Android 11 and 12 checked on emulators** (2026-12-03, stock Google APIs images
+  `fox_api30`/`fox_api31` in `~/.android/avd`): the toggle opens Android's bubble screen, a text
+  sent with `adb emu sms send <number> "<text>"` arrives as a bubble that opens on the thread, and
+  Back and Up fold it and reopen on the same thread. Real phones can't fake an incoming text, so an
+  emulator is the way to test bubbles without a SIM. Not checked: stock Android 13–16.
 
 ### Reactions to pictures (verified 2026-11-21)
 
