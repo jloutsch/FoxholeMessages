@@ -40,8 +40,9 @@ thread window), as Google Messages offers. Justin wants it **optional and off by
 ## Decided
 
 - Toggle wording: title "Bubbles", summary "Show conversations as floating chat bubbles". It sits
-  just above the QRF Reply section, only on the app-wide Notifications screen (not a conversation's
-  own notification settings).
+  at the end of the top Notifications section (after Ringtone, moved there by Justin on 2026-12-03
+  from just above QRF Reply, where it read as a fourth Actions button), only on the app-wide
+  Notifications screen (not a conversation's own notification settings).
 - On → bubble metadata on message notifications. Off → none. A bubble already open when the
   setting is turned off stays until dismissed.
 - QRF Reply and Bubbles are independent; with both on, a new text can show the popup and update the

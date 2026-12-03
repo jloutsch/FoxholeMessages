@@ -18,11 +18,12 @@ class BubblesToggleTest {
     private val viewModel = File(dir + "NotificationPrefsViewModel.kt").readText()
 
     @Test
-    fun layoutHasBubblesRowAboveQrfReply() {
+    fun layoutHasBubblesRowAtTheEndOfTheNotificationsSection() {
         val row = layout.indexOf("@+id/bubbles\"")
         assertTrue("layout needs @+id/bubbles", row >= 0)
         assertTrue(layout.indexOf("@string/settings_bubbles_title") > row)
-        assertTrue("row must come before qkreplyDivider", row < layout.indexOf("@+id/qkreplyDivider"))
+        assertTrue("row must come after ringtone", row > layout.indexOf("@+id/ringtone\""))
+        assertTrue("row must come before the Actions section", row < layout.indexOf("@+id/actionsDivider\""))
     }
 
     @Test
