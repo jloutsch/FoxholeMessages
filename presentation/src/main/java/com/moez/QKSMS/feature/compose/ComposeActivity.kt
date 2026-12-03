@@ -109,7 +109,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
 
 
-class ComposeActivity : QkThemedActivity(), ComposeView {
+open class ComposeActivity : QkThemedActivity(), ComposeView {
 
     @Inject lateinit var composeAttachmentAdapter: ComposeAttachmentAdapter
     @Inject lateinit var chipsAdapter: ChipsAdapter

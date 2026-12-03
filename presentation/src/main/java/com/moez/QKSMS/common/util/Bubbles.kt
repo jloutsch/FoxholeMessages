@@ -1,7 +1,14 @@
 package dev.octoshrimpy.quik.common.util
 
 import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.IconCompat
+import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.feature.compose.BubbleActivity
 
 /** Decisions for conversation bubbles (#165). */
 object Bubbles {
@@ -12,4 +19,19 @@ object Bubbles {
     /** Keep a conversation's notification only if it is shown as a bubble and the setting is on. */
     fun keepNotification(bubblesOn: Boolean, activeFlags: Int?): Boolean =
         bubblesOn && activeFlags != null && activeFlags and Notification.FLAG_BUBBLE != 0
+
+    /** What Android needs to show a conversation's notification as a bubble. */
+    fun metadata(context: Context, threadId: Long): NotificationCompat.BubbleMetadata {
+        val intent = Intent(context, BubbleActivity::class.java).putExtra("threadId", threadId)
+        // A bubble's intent must be mutable; it is explicit, so Android 14's implicit-intent rule doesn't apply.
+        val pending = PendingIntent.getActivity(
+            context, threadId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        )
+        // Android 11+ draws the conversation shortcut's avatar instead of this icon.
+        return NotificationCompat.BubbleMetadata.Builder(pending, IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+            .setDesiredHeight(600)
+            .setAutoExpandBubble(false)
+            .setSuppressNotification(false)
+            .build()
+    }
 }

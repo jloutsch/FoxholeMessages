@@ -6,11 +6,14 @@ import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
 import dev.octoshrimpy.quik.util.PreferenceStore
 import dev.octoshrimpy.quik.util.Preferences
+import dev.octoshrimpy.quik.feature.compose.BubbleActivity
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,4 +41,14 @@ class BubblesTest {
 
     @Test fun cancelsWhenTheSettingIsOff() =
         assertFalse(Bubbles.keepNotification(false, Notification.FLAG_BUBBLE))
+
+    @Test fun metadataOpensTheBubbleScreenForTheThread() {
+        val m = Bubbles.metadata(context, 42L)
+        assertFalse(m.autoExpandBubble)
+        assertFalse(m.isNotificationSuppressed)
+        assertEquals(600, m.desiredHeight)
+        val intent = shadowOf(m.intent).savedIntent
+        assertEquals(BubbleActivity::class.java.name, intent.component?.className)
+        assertEquals(42L, intent.getLongExtra("threadId", 0))
+    }
 }
