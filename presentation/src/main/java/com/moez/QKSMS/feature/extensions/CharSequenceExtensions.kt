@@ -14,7 +14,13 @@ fun CharSequence.isEmojiOnly(considerWhitespace: Boolean = false): Boolean {
     if (cs.isEmpty())
         return false
 
-    return when (val spannable = EmojiCompat.get().process(
+    // Emoji data loads in the background at app start; until then process() throws. A thread drawn
+    // that early (the app restarted straight into it) shows text at normal size instead of crashing.
+    val emojiCompat = EmojiCompat.get()
+    if (emojiCompat.loadState != EmojiCompat.LOAD_STATE_SUCCEEDED)
+        return false
+
+    return when (val spannable = emojiCompat.process(
         cs,
         0,
         (cs.length - 1),
