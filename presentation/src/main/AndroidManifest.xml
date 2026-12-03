@@ -119,7 +119,7 @@
             android:documentLaunchMode="always"
             android:exported="false"
             android:resizeableActivity="true"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="stateHidden" />
         <activity android:name=".feature.messageutils.MessageUtilsActivity" />
         <activity android:name=".feature.settings.SettingsActivity" />
         <activity android:name=".feature.settings.about.AboutActivity" />
