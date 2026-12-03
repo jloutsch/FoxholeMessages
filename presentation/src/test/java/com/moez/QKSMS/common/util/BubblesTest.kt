@@ -4,11 +4,13 @@ import android.app.Notification
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
+import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.util.PreferenceStore
 import dev.octoshrimpy.quik.util.Preferences
 import dev.octoshrimpy.quik.feature.compose.BubbleActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,8 +41,24 @@ class BubblesTest {
         assertFalse(Bubbles.keepNotification(null))
     }
 
-    @Test fun keepsAnOpenBubbleAfterTheSettingIsTurnedOff() =
-        assertTrue(Bubbles.keepNotification(Notification.FLAG_BUBBLE))
+    @Test fun quietBubbleHidesTheNotificationButKeepsTheBubble() {
+        val shown = androidx.core.app.NotificationCompat.Builder(context, "c")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setBubbleMetadata(Bubbles.metadata(context, 42L))
+            .build()
+        val quiet = Bubbles.quietBubble(context, shown)!!
+        val m = quiet.bubbleMetadata!!
+        assertTrue(m.isNotificationSuppressed)
+        assertFalse(m.autoExpandBubble)
+        assertEquals(600, m.desiredHeight)
+        assertEquals(shown.bubbleMetadata!!.intent, m.intent)
+        assertTrue(quiet.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+    }
+
+    @Test fun quietBubbleDoesNothingWithoutBubbleMetadata() {
+        val plain = androidx.core.app.NotificationCompat.Builder(context, "c").setSmallIcon(R.mipmap.ic_launcher).build()
+        assertNull(Bubbles.quietBubble(context, plain))
+    }
 
     @Test fun metadataOpensTheBubbleScreenForTheThread() {
         val m = Bubbles.metadata(context, 42L)

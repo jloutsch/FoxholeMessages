@@ -34,4 +34,24 @@ object Bubbles {
             .setSuppressNotification(false)
             .build()
     }
+
+    /**
+     * The shown notification rebuilt so the bubble stays but the notification is hidden from the shade,
+     * and the re-post is silent. Null when it has no bubble metadata, or below Android 11.
+     */
+    fun quietBubble(context: Context, shown: Notification): Notification? {
+        if (!supported()) return null
+        val old = shown.bubbleMetadata ?: return null
+        val oldIntent = old.intent ?: return null
+        val oldIcon = old.icon ?: return null
+        val quiet = Notification.BubbleMetadata.Builder(oldIntent, oldIcon)
+            .setDesiredHeight(old.desiredHeight)
+            .setAutoExpandBubble(false)
+            .setSuppressNotification(true)
+            .build()
+        return Notification.Builder.recoverBuilder(context, shown)
+            .setBubbleMetadata(quiet)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
 }

@@ -1,5 +1,6 @@
 package dev.octoshrimpy.quik.common.util
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -31,5 +32,13 @@ class NotificationBubblesTest {
         assertTrue("update must call Bubbles.keepNotification", keep >= 0)
         assertTrue("update must cancel the notification when nothing is unread", cancel >= 0)
         assertTrue("keepNotification must run before the first cancel", keep < cancel)
+    }
+
+    @Test
+    fun keepBranchHidesTheShownNotificationBeforeReturning() {
+        val keep = update.indexOf("Bubbles.keepNotification(")
+        val branch = update.substring(update.lastIndexOf("\n", keep) + 1).substringBefore("notificationManager.cancel(threadId.toInt())")
+        assertTrue("keep branch must call hideBubbleNotification before returning",
+            branch.indexOf("hideBubbleNotification(") in 0 until branch.indexOf("return"))
     }
 }

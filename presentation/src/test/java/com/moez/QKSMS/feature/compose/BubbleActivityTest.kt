@@ -35,4 +35,23 @@ class BubbleActivityTest {
         assertFalse(e.contains("documentLaunchMode"))
         assertFalse(e.contains("allowEmbedded"))
     }
+
+    @Test
+    fun bubbleKeepsComposeKeyboardBehaviour() {
+        fun mode(name: String) = Regex("""android:windowSoftInputMode="([^"]*)"""").find(element(name))!!.groupValues[1]
+        org.junit.Assert.assertEquals(mode("ComposeActivity"), mode("BubbleActivity"))
+    }
+
+    @Test
+    fun backCollapsesTheBubbleInsteadOfFinishing() {
+        val compose = File("src/main/java/com/moez/QKSMS/feature/compose/ComposeActivity.kt").readText()
+        val render = compose.substringAfter("override fun render(state: ComposeState)")
+        val block = render.substringAfter("if (state.hasError) {").substringBefore("}")
+        assertTrue("render must call close() on hasError", block.contains("close()"))
+        assertFalse("render must not finish() on hasError", block.contains("finish()"))
+        assertTrue(compose.contains("protected open fun close() {\n        finish()"))
+        val bubble = File("src/main/java/com/moez/QKSMS/feature/compose/BubbleActivity.kt").readText()
+        assertTrue(bubble.contains("override fun close()"))
+        assertTrue(bubble.contains("moveTaskToBack(true)"))
+    }
 }
