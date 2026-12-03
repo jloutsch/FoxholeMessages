@@ -14,7 +14,7 @@
 
 - Setting off by default. Preference key `fh_bubbles`.
 - Android 11 (API 30) and later only: below that the row is hidden and no metadata is added.
-- Toggle title "Bubbles", summary "Show conversations as floating chat bubbles"; only on the app-wide Notifications screen (`threadId == 0`), placed at the end of the top Notifications section, after Ringtone (moved there on 2026-12-03 at Justin's request; first built just above the QRF Reply section).
+- Toggle title "Bubbles", summary "Show conversations as floating chat bubbles"; only on the app-wide Notifications screen (`threadId == 0`), placed at the end of the top Notifications section, after Ringtone (hidden on Android 8+, so on screen after "Silent if not a contact"; moved there on 2026-12-03 at Justin's request; first built just above the QRF Reply section).
 - Never auto-expand (`setAutoExpandBubble(false)`), never hide the notification (`setSuppressNotification(false)`).
 - `ComposeActivity`'s manifest entry and intent filters stay exactly as they are.
 - QRF Reply is untouched.

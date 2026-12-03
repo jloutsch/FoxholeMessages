@@ -1,6 +1,7 @@
 package dev.octoshrimpy.quik.feature.extensions
 
 import androidx.emoji2.text.EmojiCompat
+import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +16,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class EmojiOnlyTest {
+
+    // EmojiCompat is global and Robolectric can reuse it between test classes: don't leave it loading
+    @After
+    fun forgetEmojiCompat() {
+        EmojiCompat.reset(null as EmojiCompat?)
+    }
 
     @Test
     fun isNotEmojiOnlyWhileEmojiDataIsStillLoading() {

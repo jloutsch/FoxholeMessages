@@ -29,7 +29,9 @@ object Bubbles {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false // plain check so lint sees it
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         val preference = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.bubblePreference
-        else @Suppress("DEPRECATION") // Android 11 has only the yes/no form
+        // Android 11 has only the yes/no form, which may say no for "Selected" too; there it can open
+        // the bubble screen for someone who already chose Selected. Harmless, and the only API there.
+        else @Suppress("DEPRECATION")
             if (manager.areBubblesAllowed()) NotificationManager.BUBBLE_PREFERENCE_ALL
             else NotificationManager.BUBBLE_PREFERENCE_NONE
         return blockedByAndroid(Build.VERSION.SDK_INT, preference)
