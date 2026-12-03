@@ -40,7 +40,7 @@ object Bubbles {
      * and the re-post is silent. Null when it has no bubble metadata, or below Android 11.
      */
     fun quietBubble(context: Context, shown: Notification): Notification? {
-        if (!supported()) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val old = shown.bubbleMetadata ?: return null
         val oldIntent = old.intent ?: return null
         val oldIcon = old.icon ?: return null
