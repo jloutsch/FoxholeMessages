@@ -1,0 +1,35 @@
+package dev.octoshrimpy.quik.common.util
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * A bubble only appears if the notification carries bubble metadata, and it disappears if the
+ * notification is cancelled while it is open (opening it marks the thread read). Neither failure
+ * raises an error, so this reads the source (fork issue #165).
+ */
+class NotificationBubblesTest {
+
+    private val source = File("src/main/java/com/moez/QKSMS/common/util/NotificationManagerImpl.kt").readText()
+    private val update = source.substringAfter("override fun update(").substringBefore("\n    }\n")
+
+    @Test
+    fun bubbleMetadataIsSetOnlyWhenOnAndSupported() {
+        val guard = "if (prefs.bubbles.get() && Bubbles.supported()"
+        val call = "setBubbleMetadata(Bubbles.metadata("
+        assertTrue("update must set bubble metadata", update.contains(call))
+        assertTrue("update must guard the bubble metadata", update.contains(guard))
+        assertTrue("bubble metadata must come after the setting/support guard",
+            update.indexOf(guard) < update.indexOf(call))
+    }
+
+    @Test
+    fun openBubbleKeepsItsNotification() {
+        val keep = update.indexOf("Bubbles.keepNotification(")
+        val cancel = update.indexOf("notificationManager.cancel(threadId.toInt())")
+        assertTrue("update must call Bubbles.keepNotification", keep >= 0)
+        assertTrue("update must cancel the notification when nothing is unread", cancel >= 0)
+        assertTrue("keepNotification must run before the first cancel", keep < cancel)
+    }
+}

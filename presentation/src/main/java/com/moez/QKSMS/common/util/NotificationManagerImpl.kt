@@ -147,6 +147,12 @@ class NotificationManagerImpl @Inject constructor(
 
         // If there are no messages to be displayed, make sure that the notification is dismissed
         if (messages.isEmpty()) {
+            // Opening a bubble marks the thread read; cancelling its notification would close the bubble
+            val shownFlags = notificationManager.activeNotifications
+                    .firstOrNull { it.id == threadId.toInt() }
+                    ?.notification?.flags
+            if (Bubbles.keepNotification(prefs.bubbles.get(), shownFlags)) return
+
             notificationManager.cancel(threadId.toInt())
             notificationManager.cancel(threadId.toInt() + 100000)
             return
@@ -473,6 +479,10 @@ class NotificationManagerImpl @Inject constructor(
         }
         val sc = shortcutManager.getOrCreateShortcut(threadId)
         notification.setShortcutInfo(sc)
+        // Android won't bubble a notification that has no shortcut
+        if (prefs.bubbles.get() && Bubbles.supported() && sc != null) {
+            notification.setBubbleMetadata(Bubbles.metadata(context, threadId))
+        }
         notificationManager.notify(threadId.toInt(), notification.build())
 
         // Wake screen
