@@ -1,5 +1,14 @@
 [
   {
+    "versionCode": 2286,
+    "versionName": "2.12.1",
+    "added": [],
+    "improved": [],
+    "fixed": [
+      "On Android 11 and 12, Back and the arrow at the top of a bubble now fold it"
+    ]
+  },
+  {
     "versionCode": 2285,
     "versionName": "2.12.0",
     "added": [

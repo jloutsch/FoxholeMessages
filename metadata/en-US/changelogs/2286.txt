@@ -1,0 +1,2 @@
+What's new in 2.12.1:
+- Fixed: on Android 11 and 12, Back and the arrow at the top of a bubble now fold it.
