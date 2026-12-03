@@ -49,4 +49,16 @@ class NotificationBubblesTest {
         assertTrue("failed-send cancel must exist", failed >= 0)
         assertTrue("failed-send cancel must run before the keep check", failed < keep)
     }
+
+    @Test
+    fun keepsAnOpenBubbleWhateverTheSetting() {
+        val keep = update.indexOf("Bubbles.keepNotification(")
+        val lineStart = update.lastIndexOf("\n", keep)
+        val line = update.substring(lineStart, update.indexOf("\n", keep))
+        assertFalse("keepNotification line must not mention prefs.bubbles", line.contains("prefs.bubbles"))
+        val before = update.substring(0, keep)
+        val guardOpen = before.lastIndexOf("if (prefs.bubbles.get()")
+        // not inside the guard block: the guard's block must have closed (its metadata call is later in update)
+        assertTrue("keepNotification must come before the setting guard", guardOpen < 0)
+    }
 }
