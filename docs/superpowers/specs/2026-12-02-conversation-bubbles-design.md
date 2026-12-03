@@ -45,7 +45,9 @@ thread window), as Google Messages offers. Justin wants it **optional and off by
   from just above QRF Reply, where it read as a fourth Actions button), only on the app-wide
   Notifications screen (not a conversation's own notification settings).
 - On → bubble metadata on message notifications. Off → none. A bubble already open when the
-  setting is turned off stays until dismissed.
+  setting is turned off stays until the next text in that thread, which arrives as a normal
+  notification and replaces it (checked on the S23+, accepted by Justin 2026-12-03; first written
+  as "stays until dismissed"). Android's own bubble setting set to None removes them at once.
 - QRF Reply and Bubbles are independent; with both on, a new text can show the popup and update the
   bubble.
 

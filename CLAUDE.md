@@ -1614,9 +1614,11 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   stays while reading, reply and picture sent from it, Back folds and reopens, dot on a new text,
   reading in the main window clears the shade but keeps the bubble, Font size change after Back
   keeps the messages, "Selected" bubble button, setting off gives a plain notification, Mark read
-  from the shade with the bubble folded, deleting the thread removes the bubble. Not checked:
-  Android 11/12 phones, the Up arrow inside the bubble, a link opened from a bubble, and turning
-  the setting off while a bubble is showing (a new text then likely removes it).
+  from the shade with the bubble folded, deleting the thread removes the bubble. With 2.12.0: the
+  Up arrow folds the bubble like Back, a link opens the browser full screen and folds the bubble,
+  Details opens full screen. Turning the setting off leaves an open bubble until the next text in
+  that thread, which arrives as a normal notification instead (accepted as the intended
+  behaviour). Not checked: Android 11/12 phones (#188).
 
 ### Reactions to pictures (verified 2026-11-21)
 
