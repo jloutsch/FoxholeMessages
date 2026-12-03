@@ -16,9 +16,9 @@ object Bubbles {
     /** Bubbles need Android 11 (API 30). */
     fun supported(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.R
 
-    /** Keep a conversation's notification only if it is shown as a bubble and the setting is on. */
-    fun keepNotification(bubblesOn: Boolean, activeFlags: Int?): Boolean =
-        bubblesOn && activeFlags != null && activeFlags and Notification.FLAG_BUBBLE != 0
+    /** Keep a conversation's notification while it is shown as a bubble, even if the setting was turned off since. */
+    fun keepNotification(activeFlags: Int?): Boolean =
+        activeFlags != null && activeFlags and Notification.FLAG_BUBBLE != 0
 
     /** What Android needs to show a conversation's notification as a bubble. */
     fun metadata(context: Context, threadId: Long): NotificationCompat.BubbleMetadata {

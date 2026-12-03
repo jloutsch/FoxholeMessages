@@ -151,7 +151,7 @@ class NotificationManagerImpl @Inject constructor(
             val shownFlags = notificationManager.activeNotifications
                     .firstOrNull { it.id == threadId.toInt() }
                     ?.notification?.flags
-            if (Bubbles.keepNotification(prefs.bubbles.get(), shownFlags)) return
+            if (Bubbles.keepNotification(shownFlags)) return
 
             notificationManager.cancel(threadId.toInt())
             notificationManager.cancel(threadId.toInt() + 100000)

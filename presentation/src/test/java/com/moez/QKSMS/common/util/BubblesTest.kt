@@ -32,15 +32,15 @@ class BubblesTest {
     }
 
     @Test fun keepsANotificationShownAsABubble() =
-        assertTrue(Bubbles.keepNotification(bubblesOn = true, activeFlags = Notification.FLAG_BUBBLE))
+        assertTrue(Bubbles.keepNotification(Notification.FLAG_BUBBLE))
 
     @Test fun cancelsWhenNotABubble() {
-        assertFalse(Bubbles.keepNotification(true, 0))
-        assertFalse(Bubbles.keepNotification(true, null))
+        assertFalse(Bubbles.keepNotification(0))
+        assertFalse(Bubbles.keepNotification(null))
     }
 
-    @Test fun cancelsWhenTheSettingIsOff() =
-        assertFalse(Bubbles.keepNotification(false, Notification.FLAG_BUBBLE))
+    @Test fun keepsAnOpenBubbleAfterTheSettingIsTurnedOff() =
+        assertTrue(Bubbles.keepNotification(Notification.FLAG_BUBBLE))
 
     @Test fun metadataOpensTheBubbleScreenForTheThread() {
         val m = Bubbles.metadata(context, 42L)
