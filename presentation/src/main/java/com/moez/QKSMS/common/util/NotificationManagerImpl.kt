@@ -154,6 +154,8 @@ class NotificationManagerImpl @Inject constructor(
 
         // If there are no messages to be displayed, make sure that the notification is dismissed
         if (messages.isEmpty()) {
+            notificationManager.cancel(threadId.toInt() + 100000)
+
             // Opening a bubble marks the thread read; cancelling its notification would close the bubble
             val shown = notificationManager.activeNotifications.firstOrNull { it.id == threadId.toInt() }
             if (Bubbles.keepNotification(shown?.notification?.flags)) {
@@ -162,7 +164,6 @@ class NotificationManagerImpl @Inject constructor(
             }
 
             notificationManager.cancel(threadId.toInt())
-            notificationManager.cancel(threadId.toInt() + 100000)
             return
         }
 

@@ -41,4 +41,12 @@ class NotificationBubblesTest {
         assertTrue("keep branch must call hideBubbleNotification before returning",
             branch.indexOf("hideBubbleNotification(") in 0 until branch.indexOf("return"))
     }
+
+    @Test
+    fun failedSendNotificationIsCancelledBeforeTheKeepCheck() {
+        val failed = update.indexOf("notificationManager.cancel(threadId.toInt() + 100000)")
+        val keep = update.indexOf("Bubbles.keepNotification(")
+        assertTrue("failed-send cancel must exist", failed >= 0)
+        assertTrue("failed-send cancel must run before the keep check", failed < keep)
+    }
 }
