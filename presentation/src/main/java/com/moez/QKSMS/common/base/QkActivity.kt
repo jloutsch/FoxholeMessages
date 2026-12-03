@@ -100,10 +100,20 @@ abstract class QkActivity : AppCompatActivity() {
     }
 
     /** Runs [action] on Back (gesture, button or the toolbar arrow) instead of closing the screen. */
+    private var backCallback: OnBackPressedCallback? = null
+
     protected fun onBack(action: () -> Unit) {
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+        backCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = action()
-        })
+        }.also { onBackPressedDispatcher.addCallback(this, it) }
+    }
+
+    /** Lets this Back press reach the system's own handling, past the [onBack] action. */
+    protected fun passBackToSystem() {
+        val callback = backCallback
+        callback?.isEnabled = false
+        onBackPressedDispatcher.onBackPressed()
+        callback?.isEnabled = true
     }
 
     /** Back steps through [router]'s screens first, then closes this one as it always has. */
