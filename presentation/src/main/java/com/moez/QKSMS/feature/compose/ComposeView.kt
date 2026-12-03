@@ -87,6 +87,8 @@ interface ComposeView : QkView<ComposeState> {
     val recordAudioRecord: MutableSharedFlow<MicInputCloudView.ViewState>
     val recordAudioChronometer: MutableSharedFlow<Boolean>
 
+    /** Leaves the thread: finishes the screen, or folds it when it's shown in a bubble. */
+    fun close()
     fun clearSelection()
     fun toggleSelectAll()
     fun expandMessages(messageIds: List<Long>, expand: Boolean)

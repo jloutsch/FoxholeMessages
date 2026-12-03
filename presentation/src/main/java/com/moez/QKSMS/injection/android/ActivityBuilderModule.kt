@@ -23,6 +23,8 @@ import dagger.android.ContributesAndroidInjector
 import dev.octoshrimpy.quik.feature.backup.BackupActivity
 import dev.octoshrimpy.quik.feature.blocking.BlockingActivity
 import dev.octoshrimpy.quik.feature.trash.TrashActivity
+import dev.octoshrimpy.quik.feature.compose.BubbleActivity
+import dev.octoshrimpy.quik.feature.compose.BubbleActivityModule
 import dev.octoshrimpy.quik.feature.compose.ComposeActivity
 import dev.octoshrimpy.quik.feature.compose.ComposeActivityModule
 import dev.octoshrimpy.quik.feature.contacts.ContactsActivity
@@ -59,6 +61,10 @@ abstract class ActivityBuilderModule {
     @ActivityScope
     @ContributesAndroidInjector(modules = [ComposeActivityModule::class])
     abstract fun bindComposeActivity(): ComposeActivity
+
+    @ActivityScope
+    @ContributesAndroidInjector(modules = [BubbleActivityModule::class])
+    abstract fun bindBubbleActivity(): BubbleActivity
 
     @ActivityScope
     @ContributesAndroidInjector(modules = [ContactsActivityModule::class])

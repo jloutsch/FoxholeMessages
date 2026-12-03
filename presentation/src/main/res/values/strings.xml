@@ -292,6 +292,9 @@
     <string name="settings_vibration_title">Vibration</string>
     <string name="settings_ringtone_title">Sound</string>
     <string name="settings_ringtone_none">None</string>
+    <string name="settings_bubbles_title">Bubbles</string>
+    <string name="settings_bubbles_summary">Show conversations as floating chat bubbles</string>
+    <string name="settings_bubbles_android_needed">To see bubbles, choose \"All\" or \"Selected\" for Foxhole Messages</string>
     <string name="settings_qkreply_title">QRF Reply</string>
     <string name="settings_qkreply_summary">Popup for new messages</string>
     <string name="settings_qkreply_overlay_needed">To show the popup over other apps, allow \"Display over other apps\" for Foxhole Messages</string>

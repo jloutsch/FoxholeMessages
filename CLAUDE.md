@@ -1579,6 +1579,45 @@ for a long-press, which its long-press listener then leaves to Android's word se
   Messages user, reactions worked in a group thread, and an emoji picked with ＋ (the
   `Reacted … to …` form) worked too.
 
+### Conversation bubbles (#165, verified on the S23+ 2026-12-03)
+
+Settings → Notifications → **Bubbles** (off by default, `fh_bubbles`, last row of the top section,
+app-wide screen only, Android 11+). With it on, message notifications carry `BubbleMetadata`
+(`Bubbles.metadata`), so Android can show a thread as a floating bubble. Design and plan:
+`docs/superpowers/`.
+
+- **Android's own setting decides whether anything bubbles.** Every app starts at "None", and
+  Android then drops its bubble requests without a word. One UI doesn't list the setting on the
+  app's notification page (it's under "Message settings"), so turning Bubbles on opens Android's
+  bubble screen when it's "None" (`Bubbles.blockedByAndroid`, #180). "All": every new text arrives
+  as a bubble. "Selected": the notification gets a bubble button (bottom right on One UI); tapping
+  it makes that thread bubble from then on.
+- **`BubbleActivity` is a separate manifest entry** subclassing `ComposeActivity`, because Android
+  wants a bubble's activity resizeable, embeddable and `documentLaunchMode="always"`; on
+  `ComposeActivity` that would open every notification, shortcut and share in a new window
+  (`BubbleActivityTest`).
+- **Reading in the bubble must not cancel its notification** (Android removes the bubble):
+  `update()` keeps a notification shown as a bubble and re-posts it silently with the notification
+  hidden (`Bubbles.keepNotification`, `quietBubble`). Reading the thread in the main window, or
+  Mark read in the shade with the app in the background, clears the shade and keeps the bubble.
+  Deleting the thread cancels its notification outright, which removes the bubble
+  (`DeleteConversations`, found in QA of PR #185).
+- **Back folds the bubble** (`BubbleActivity.close()` = `moveTaskToBack`). Back calls
+  `ComposeView.close()` directly: it used to set `hasError`, which stayed in the view model and
+  left a folded bubble blank after Android rebuilt the screen (a Font size change, #182).
+- **Picking a photo can restart the app** straight into the bubble (Android frees memory while the
+  picker is open). That drew messages before emoji data loaded and crashed in `isEmojiOnly`;
+  it now treats "not loaded" as "not emoji-only" (#181).
+- **Android controls** the bubble's position, its unread dot (no count), and the preview text next
+  to it (follows the phone's font size). No app API for any of them (#183).
+- Checked on the S23+ (One UI, Android 17): bubble from a new text, opens on the right thread,
+  stays while reading, reply and picture sent from it, Back folds and reopens, dot on a new text,
+  reading in the main window clears the shade but keeps the bubble, Font size change after Back
+  keeps the messages, "Selected" bubble button, setting off gives a plain notification, Mark read
+  from the shade with the bubble folded, deleting the thread removes the bubble. Not checked:
+  Android 11/12 phones, the Up arrow inside the bubble, a link opened from a bubble, and turning
+  the setting off while a bubble is showing (a new text then likely removes it).
+
 ### Reactions to pictures (verified 2026-11-21)
 
 Reported as "RCS emojis broke again", but it was never a regression:
@@ -1844,7 +1883,7 @@ across all modules, XML and tests first. Link-preview code was deliberately kept
   shortcuts (`share-target` in every build type's `shortcuts.xml`, category
   `ShortcutManagerImpl.SHARE_TARGET_CATEGORY`), which puts recent threads in the share sheet;
   `ComposeActivityModule` takes the thread id from the shortcut id. Verified on the S23+. Bubbles
-  were skipped: QRF Reply covers replying over other apps.
+  were skipped then and added later as an opt-in setting (#165, see "Conversation bubbles").
 - **Shortcut avatars and the Glide main-thread error**: fixed in `b3d98b10`. `SendNewMessage` used
   to build the thread's shortcut on the main thread, where Glide's blocking `.get()` throws
   `IllegalArgumentException: You must call this method on a background thread` and the shortcut fell

@@ -36,6 +36,7 @@ import dagger.android.AndroidInjection
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.QkDialog
 import dev.octoshrimpy.quik.common.base.QkThemedActivity
+import dev.octoshrimpy.quik.common.util.Bubbles
 import dev.octoshrimpy.quik.common.util.extensions.animateLayoutChanges
 import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import dev.octoshrimpy.quik.common.widget.PreferenceView
@@ -119,6 +120,8 @@ class NotificationPrefsActivity : QkThemedActivity(), NotificationPrefsView {
         binding.action3.isVisible = state.threadId == 0L
         binding.action3.summary = state.action3Summary
 
+        binding.bubbles.checkbox?.isChecked = state.bubblesEnabled
+        binding.bubbles.isVisible = state.threadId == 0L && Bubbles.supported()
         binding.qkreplyDivider.isVisible = state.threadId == 0L
         binding.qkreplyTitle.isVisible = state.threadId == 0L
         binding.qkreply.checkbox?.isChecked = state.qkReplyEnabled

@@ -26,6 +26,7 @@ import androidx.lifecycle.viewModelScope
 import dev.octoshrimpy.quik.common.util.extensions.collectIn
 import dev.octoshrimpy.quik.common.base.QkViewModel
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
+import dev.octoshrimpy.quik.common.util.Bubbles
 import dev.octoshrimpy.quik.common.util.OverlayPermission
 import android.widget.Toast
 import android.content.Context
@@ -90,6 +91,8 @@ class NotificationPrefsViewModel @Inject constructor(
         prefs.qkreply.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(qkReplyEnabled = enabled) } }
 
         prefs.qkreplyTapDismiss.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(qkReplyTapDismiss = enabled) } }
+
+        prefs.bubbles.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(bubblesEnabled = enabled) } }
     }
 
     override fun bindView(view: NotificationPrefsView) {
@@ -122,6 +125,17 @@ class NotificationPrefsViewModel @Inject constructor(
                         R.id.action2 -> view.showActionDialog(prefs.notifAction2.get())
 
                         R.id.action3 -> view.showActionDialog(prefs.notifAction3.get())
+
+                        R.id.bubbles -> {
+                            val enable = !prefs.bubbles.get()
+                            prefs.bubbles.set(enable)
+                            // Android starts every app with bubbles set to "None" and then ignores
+                            // them; One UI doesn't link that setting from the app's page (#180)
+                            if (enable && Bubbles.blockedByAndroid(context)) {
+                                context.makeToast(R.string.settings_bubbles_android_needed, Toast.LENGTH_LONG)
+                                externalNavigator.showBubbleSettings()
+                            }
+                        }
 
                         R.id.qkreply -> {
                             val enable = !prefs.qkreply.get()

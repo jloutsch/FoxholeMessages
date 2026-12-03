@@ -109,7 +109,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
 
 
-class ComposeActivity : QkThemedActivity(), ComposeView {
+open class ComposeActivity : QkThemedActivity(), ComposeView {
 
     @Inject lateinit var composeAttachmentAdapter: ComposeAttachmentAdapter
     @Inject lateinit var chipsAdapter: ChipsAdapter
@@ -534,9 +534,17 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
 
+    /**
+     * Back and Up end here, and so does a deleted or unloadable thread (hasError). A bubble overrides
+     * this to collapse instead of finishing, which would dismiss it.
+     */
+    override fun close() {
+        finish()
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
-            finish()
+            close()
             return
         }
 
