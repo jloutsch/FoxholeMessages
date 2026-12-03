@@ -1598,8 +1598,10 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   (`BubbleActivityTest`).
 - **Reading in the bubble must not cancel its notification** (Android removes the bubble):
   `update()` keeps a notification shown as a bubble and re-posts it silently with the notification
-  hidden (`Bubbles.keepNotification`, `quietBubble`). Reading the thread in the main window
-  clears the shade and keeps the bubble.
+  hidden (`Bubbles.keepNotification`, `quietBubble`). Reading the thread in the main window, or
+  Mark read in the shade with the app in the background, clears the shade and keeps the bubble.
+  Deleting the thread cancels its notification outright, which removes the bubble
+  (`DeleteConversations`, found in QA of PR #185).
 - **Back folds the bubble** (`BubbleActivity.close()` = `moveTaskToBack`). Back calls
   `ComposeView.close()` directly: it used to set `hasError`, which stayed in the view model and
   left a folded bubble blank after Android rebuilt the screen (a Font size change, #182).
@@ -1611,8 +1613,10 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
 - Checked on the S23+ (One UI, Android 17): bubble from a new text, opens on the right thread,
   stays while reading, reply and picture sent from it, Back folds and reopens, dot on a new text,
   reading in the main window clears the shade but keeps the bubble, Font size change after Back
-  keeps the messages, "Selected" bubble button, setting off gives a plain notification. Not
-  checked: Android 11/12 phones, and Up arrow inside the bubble.
+  keeps the messages, "Selected" bubble button, setting off gives a plain notification, Mark read
+  from the shade with the bubble folded, deleting the thread removes the bubble. Not checked:
+  Android 11/12 phones, the Up arrow inside the bubble, a link opened from a bubble, and turning
+  the setting off while a bubble is showing (a new text then likely removes it).
 
 ### Reactions to pictures (verified 2026-11-21)
 
