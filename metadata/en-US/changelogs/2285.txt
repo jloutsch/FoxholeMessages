@@ -1,0 +1,3 @@
+What's new in 2.12.0:
+- Bubbles: show conversations as floating chat bubbles over other apps. Turn on in Settings → Notifications → Bubbles (Android 11 and later).
+- Fixed: the app could crash when it reopened straight into a conversation, for example after picking a photo.
