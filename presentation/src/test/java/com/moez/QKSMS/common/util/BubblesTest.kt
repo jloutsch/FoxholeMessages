@@ -1,6 +1,7 @@
 package dev.octoshrimpy.quik.common.util
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
@@ -32,6 +33,19 @@ class BubblesTest {
         assertFalse(Bubbles.supported(29))
         assertTrue(Bubbles.supported(30))
     }
+
+    // Android starts every app at "None" and then ignores its bubble requests without a word; One UI
+    // doesn't even list the setting on the app's notification page (#180)
+    @Test fun blockedWhenAndroidAllowsNoBubbles() =
+        assertTrue(Bubbles.blockedByAndroid(sdk = 31, bubblePreference = NotificationManager.BUBBLE_PREFERENCE_NONE))
+
+    @Test fun notBlockedWhenAndroidAllowsAllOrSelected() {
+        assertFalse(Bubbles.blockedByAndroid(sdk = 31, bubblePreference = NotificationManager.BUBBLE_PREFERENCE_ALL))
+        assertFalse(Bubbles.blockedByAndroid(sdk = 31, bubblePreference = NotificationManager.BUBBLE_PREFERENCE_SELECTED))
+    }
+
+    @Test fun neverBlockedBelowAndroid11() =
+        assertFalse(Bubbles.blockedByAndroid(sdk = 29, bubblePreference = NotificationManager.BUBBLE_PREFERENCE_NONE))
 
     @Test fun keepsANotificationShownAsABubble() =
         assertTrue(Bubbles.keepNotification(Notification.FLAG_BUBBLE))

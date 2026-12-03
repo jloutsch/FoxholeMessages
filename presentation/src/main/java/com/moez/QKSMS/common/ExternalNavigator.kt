@@ -103,6 +103,14 @@ class ExternalNavigator @Inject constructor(
         startActivity(intent)
     }
 
+    /** Android's bubble setting for this app (#180); One UI doesn't link it from the app's notification page. */
+    fun showBubbleSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        startActivityExternal(intent)
+    }
+
     fun showPermissionsInSettings() {
         val intent = Intent()
         intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS

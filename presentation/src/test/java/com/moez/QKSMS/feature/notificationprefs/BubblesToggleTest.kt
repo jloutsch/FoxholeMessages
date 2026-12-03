@@ -42,6 +42,19 @@ class BubblesToggleTest {
     @Test
     fun viewModelFollowsAndTogglesThePreference() {
         assertTrue(viewModel.contains("prefs.bubbles.asFlow()"))
-        assertTrue(viewModel.contains("R.id.bubbles -> prefs.bubbles.set(!prefs.bubbles.get())"))
+        val click = viewModel.substringAfter("R.id.bubbles -> {").substringBefore("R.id.qkreply ->")
+        assertTrue(click.contains("prefs.bubbles.set(enable)"))
+    }
+
+    /** Turning Bubbles on opens Android's bubble screen when Android allows none (#180). */
+    @Test
+    fun turningOnOpensAndroidsBubbleScreenWhenItAllowsNone() {
+        val click = viewModel.substringAfter("R.id.bubbles -> {").substringBefore("R.id.qkreply ->")
+        assertTrue(click.contains("if (enable && Bubbles.blockedByAndroid(context))"))
+        assertTrue(click.contains("externalNavigator.showBubbleSettings()"))
+        val navigator = File("src/main/java/com/moez/QKSMS/common/ExternalNavigator.kt").readText()
+        assertTrue(navigator.contains("Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS"))
+        assertTrue(navigator.contains("Settings.EXTRA_APP_PACKAGE"))
+        assertTrue(strings.contains("<string name=\"settings_bubbles_android_needed\">"))
     }
 }

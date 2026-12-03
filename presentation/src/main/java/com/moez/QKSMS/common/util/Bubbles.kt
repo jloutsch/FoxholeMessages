@@ -1,6 +1,7 @@
 package dev.octoshrimpy.quik.common.util
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -15,6 +16,24 @@ object Bubbles {
 
     /** Bubbles need Android 11 (API 30). */
     fun supported(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.R
+
+    /**
+     * True when Android's own bubble setting for this app is "None". Android starts every app there and
+     * then ignores its bubble requests without a word, and One UI doesn't list the setting on the app's
+     * notification page (#180).
+     */
+    fun blockedByAndroid(sdk: Int, bubblePreference: Int): Boolean =
+        supported(sdk) && bubblePreference == NotificationManager.BUBBLE_PREFERENCE_NONE
+
+    fun blockedByAndroid(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false // plain check so lint sees it
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val preference = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.bubblePreference
+        else @Suppress("DEPRECATION") // Android 11 has only the yes/no form
+            if (manager.areBubblesAllowed()) NotificationManager.BUBBLE_PREFERENCE_ALL
+            else NotificationManager.BUBBLE_PREFERENCE_NONE
+        return blockedByAndroid(Build.VERSION.SDK_INT, preference)
+    }
 
     /** Keep a conversation's notification while it is shown as a bubble, even if the setting was turned off since. */
     fun keepNotification(activeFlags: Int?): Boolean =
