@@ -134,6 +134,14 @@
                 app:title="@string/settings_notification_action_3"
                 tools:summary="None" />
 
+            <dev.octoshrimpy.quik.common.widget.PreferenceView
+                android:id="@+id/bubbles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:summary="@string/settings_bubbles_summary"
+                app:title="@string/settings_bubbles_title"
+                app:widget="@layout/settings_switch_widget" />
+
             <View
                 android:id="@+id/qkreplyDivider"
                 android:layout_width="match_parent"

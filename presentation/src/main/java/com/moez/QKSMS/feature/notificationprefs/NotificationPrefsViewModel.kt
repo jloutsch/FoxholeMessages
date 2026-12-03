@@ -90,6 +90,8 @@ class NotificationPrefsViewModel @Inject constructor(
         prefs.qkreply.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(qkReplyEnabled = enabled) } }
 
         prefs.qkreplyTapDismiss.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(qkReplyTapDismiss = enabled) } }
+
+        prefs.bubbles.asFlow().collectIn(viewModelScope) { enabled -> newState { copy(bubblesEnabled = enabled) } }
     }
 
     override fun bindView(view: NotificationPrefsView) {
@@ -122,6 +124,8 @@ class NotificationPrefsViewModel @Inject constructor(
                         R.id.action2 -> view.showActionDialog(prefs.notifAction2.get())
 
                         R.id.action3 -> view.showActionDialog(prefs.notifAction3.get())
+
+                        R.id.bubbles -> prefs.bubbles.set(!prefs.bubbles.get())
 
                         R.id.qkreply -> {
                             val enable = !prefs.qkreply.get()
