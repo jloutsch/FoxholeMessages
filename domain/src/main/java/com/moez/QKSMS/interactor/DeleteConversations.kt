@@ -30,7 +30,11 @@ class DeleteConversations @Inject constructor(
 
     override suspend fun perform(params: List<Long>) {
         conversationRepo.deleteConversations(*params.toLongArray())
-        params.forEach(notificationManager::update)
+        params.forEach { threadId ->
+            // update() keeps a notification shown as a bubble (#165); a deleted thread's bubble must go
+            notificationManager.cancel(threadId.toInt())
+            notificationManager.update(threadId)
+        }
         updateBadge.perform(Unit) // Update the badge
     }
 
