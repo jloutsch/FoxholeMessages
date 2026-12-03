@@ -131,6 +131,7 @@ class Preferences @Inject constructor(
     val notifAction3 = store.getInteger("notifAction3", NOTIFICATION_ACTION_NONE)
     val qkreply = store.getBoolean("qkreply", Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
     val qkreplyTapDismiss = store.getBoolean("qkreplyTapDismiss", true)
+    val bubbles = store.getBoolean("fh_bubbles", false)
     val sendDelay = store.getInteger("sendDelay", SEND_DELAY_NONE)
     val swipeRight = store.getInteger("swipeRight", SWIPE_ACTION_ARCHIVE)
     val swipeLeft = store.getInteger("swipeLeft", SWIPE_ACTION_ARCHIVE)
