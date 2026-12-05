@@ -62,3 +62,17 @@ data class Archived(
     val data: List<Conversation>? = null,
     val selected: Int = 0
 ) : MainPage()
+
+/**
+ * True while Back would close the open drawer or clear a selection (on the Inbox or Archived page). With
+ * [includePages] it also counts leaving Search or Archived, which only matters when no conversation is open
+ * beside the inbox (#166).
+ */
+fun MainState.backHasWork(includePages: Boolean = false): Boolean {
+    val selection = when (val p = page) {
+        is Inbox -> p.selected > 0
+        is Archived -> p.selected > 0
+        else -> false
+    }
+    return drawerOpen || selection || (includePages && (page is Searching || page is Archived))
+}

@@ -1682,6 +1682,66 @@ the app (no `INTERNET` permission).
 - **Before any Play upload:** location permissions change the Data Safety answers (location is shared only
   with the chosen recipient, by the user's action). Update the form first.
 
+### Two-pane layout (#166, checked on the `fox_fold36` emulator 2026-12-05)
+
+On wide windows (tablets, unfolded foldables, landscape) the inbox sits on the left (40%) and the open
+conversation on the right, using Jetpack WindowManager Activity Embedding. Phone-width windows are
+unchanged. Design and plan: `docs/superpowers/`.
+
+- **The rules live in `TwoPane`** (`feature/twopane/`): a pair rule (inbox + conversation), a placeholder
+  rule (`SplitPlaceholderActivity`, "Pick a conversation", shown on the right while nothing is open) and
+  an always-expand rule for every other activity in the manifest (Settings, Details, Trash, Scheduled,
+  photo viewer, ...), so a new activity fills the window without being listed. The inbox, conversation,
+  placeholder, `BubbleActivity` and the QRF Reply popup are in no expand rule: Bubble and QRF open in
+  their own windows (a bubble, an overlay), which the library doesn't split. Split and width limits are
+  the library defaults.
+- **The manifest property `PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED` is required.** Without it the
+  library refuses every rule (`ERROR_SPLIT_PROPERTY_NOT_DECLARED`) and nothing splits, with no error
+  shown. `TwoPaneRulesTest` checks the manifest.
+- **Open conversations from the inbox's own activity.** A split replaces the right pane only for
+  launches from the primary (inbox) activity. `Navigator.showConversation`/`showCompose` start the
+  activity from `ShownInbox.current` (the resumed `MainActivity`) when there is one. Starting from the
+  application context or from the conversation itself stacks a second conversation instead.
+- **Back goes to the top-resumed activity**, which in a split is the conversation or the placeholder,
+  regardless of which side was touched last. From the conversation the order is: its own message selection or
+  search bar, then the inbox's open drawer or selection (`MainActivity.consumeBackForSplit`), then the
+  conversation closes and the inbox stays as it was (a search or Archived page stays showing). From the
+  placeholder (nothing open) Back also leaves the inbox's Search and Archived pages, as it does on a phone. Checked on `fox_fold36`: Back
+  with a conversation open closes the conversation whether the left or the right side was touched last.
+- **A deleted conversation closes its pane** (`ThreadEmptiedTracker`, `ComposeViewModel.threadEmptiedEvents`).
+  Deleting trashes the messages and keeps the row, so the thread never arrives as null; the tracker reads
+  `lastMessageId`, which both delete paths set to null. (The loaded last message is briefly null while a
+  delayed send is cancelled, so it is not used.) The pane skips its draft save before closing, or the typed
+  draft would write the conversation back into the inbox. It acts only on the moment the thread empties,
+  so an emptied thread at phone width doesn't close itself later on unfold.
+- **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the
+  split returns when unfolded.
+- **Accepted behaviour:**
+  - A notification tap opens the conversation full width over the inbox, because the notification's
+    `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
+    Tested, not adopted: starting `MainActivity` with `screen=compose` and a `threadId` splits when the
+    app is already open, but on a cold start the conversation still opens full width. Probable cause, not
+    proven: `ShownInbox.current` is still null when `Navigator` runs, so it launches from the application
+    context.
+  - The recipient picker (New message, widget "+") fills the window, then returns to the split. The
+    widget's "+" stacks the new message on the right pane beside the open conversation.
+  - Forward from the open conversation replaces it in the split (reported in review, not tried on the emulator).
+  - Scroll position is not kept across fold and unfold: a thread scrolled to the top came back at the newest
+    message (checked on `fox_fold36`). The draft is kept.
+  - The QRF Reply popup is an overlay over the split. Its "Open conversation" item opens the conversation on
+    the right pane (checked on `fox_fold36`). The popup's own expand button only expands the popup.
+  - A conversation shortcut or widget row opens on the right pane. With a conversation already open, the
+    shortcut stacks a second one over it (the first stays underneath).
+  - The "Starred" tab label is cut off until the tab strip is scrolled; the strip scrolls, so nothing is lost.
+- **Checked on `fox_fold36` (unfolded):** placeholder, open, replace, Back; + button; Settings, Details, Trash and
+  Scheduled full window; search and Starred taps; fold and unfold with a draft, and rotation with
+  a draft; Show as bubble from the right pane (bubble works, right pane returns to the placeholder).
+  Phone width on `fox_api36`: open a conversation, Back, Settings, same as before. Not checked: the photo viewer (no picture message
+  on the emulator).
+- **Testing:** `fox_fold36`, `adb emu fold` / `adb emu unfold` (or the emulator toolbar). The fold emulator has
+  two displays: use `screencap -d <display id>`, and the unfolded one is `4619827259835644672`.
+  `dumpsys activity containers` shows the split bounds.
+
 ### Startup profile (#170, measured on the S23+ 2026-12-04)
 
 A baseline profile tells Android which code to compile ahead of time. It is

@@ -180,6 +180,11 @@ class ComposeViewModel @Inject constructor(
 
     private var bluetoothMicManager: BluetoothMicManager? = null
 
+    private val threadEmptiedTracker = ThreadEmptiedTracker()
+
+    /** Emits when the open thread has just lost all its messages; the screen decides what that means (#166). */
+    val threadEmptiedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
         // set shared subscription into state if set
         subscriptionManager.activeSubscriptionInfoList.firstOrNull {
@@ -200,7 +205,11 @@ class ComposeViewModel @Inject constructor(
         // A deleted conversation arrives as null, which closes the screen (hasError)
         val initialConversation: Flow<Conversation> = threadId.takeIf { it != 0L }
             ?.let { id -> conversationRepo.observeConversation(id) }
-            ?.onEach { conversation -> if (conversation == null) newState { copy(hasError = true) } }
+            ?.onEach { conversation ->
+                if (conversation == null) newState { copy(hasError = true) }
+                // Deleting a conversation trashes its messages and keeps the row, so it never arrives as null
+                else if (threadEmptiedTracker.update(conversation.lastMessageId)) threadEmptiedEvents.tryEmit(Unit)
+            }
             ?.filterNotNull()
             ?: emptyFlow()
 
@@ -345,6 +354,14 @@ class ComposeViewModel @Inject constructor(
         // actions
         if (mode == "scheduling")
             newState { copy(scheduling = true) }
+    }
+
+    /** The screen is closing because its thread was emptied: don't write the typed draft back (it would revive the thread). */
+    fun skipDraftSave() { newState { copy(saveDraft = false) } }
+
+    /** True while Back would clear the message selection or close the thread's search bar, not close the thread. */
+    fun backHasWorkHere(): Boolean = with(state.value) {
+        selectedMessages > 0 || searching || query.isNotEmpty()
     }
 
     @SuppressLint("StringFormatInvalid")
