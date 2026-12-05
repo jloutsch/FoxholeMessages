@@ -55,6 +55,8 @@ import dev.octoshrimpy.quik.db.FoxholeDatabase
 import dev.octoshrimpy.quik.db.Relations
 import dev.octoshrimpy.quik.db.entity.ContactGroupMember
 import timber.log.Timber
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -151,6 +153,10 @@ class SyncRepositoryImpl @Inject constructor(
 
     /** Replaces the messages, conversations, recipients and contacts with the provider's. Call inside a transaction. */
     private fun rebuildFromProvider(oldBlockedSenders: Set<String>) {
+        // Where the time goes, logged at the end (like the emoji pass, #72)
+        var mark = System.nanoTime()
+        fun lap(): Long = System.nanoTime().let { now -> ((now - mark) / 1_000_000).also { mark = now } }
+
         // What only this app knows about each conversation (archived, pinned, drafts, ...). The
         // rebuild re-creates every conversation from the system provider, which doesn't have them.
         val persistedConversations = conversationDao.all()
@@ -184,6 +190,7 @@ class SyncRepositoryImpl @Inject constructor(
                 (recipientCursor?.count ?: 0)
 
         var progress = 0
+        val setupMs = lap()
 
         // Sync message parts. They link to their message by MmsPart.messageId (the provider's id).
         partsCursor?.use {
@@ -197,22 +204,34 @@ class SyncRepositoryImpl @Inject constructor(
             }
             database.mmsPartDao().upsert(batch)
         }
+        val partsMs = lap()
 
-        // Sync messages
+        // Sync messages. A picture message's sender is a provider query of its own, so those are
+        // looked up several at a time for each batch.
+        var mmsCount = 0
+        var senderNs = 0L
+        fun saveMessages(batch: List<Message>) {
+            val start = System.nanoTime()
+            val messages = fillMmsAddresses(batch, MMS_SENDER_LOOKUPS, cursorToMessage::mmsAddress)
+            senderNs += System.nanoTime() - start
+            messageDao.upsert(messages)
+        }
         messageCursor?.use {
             val messageColumns = CursorToMessage.MessageColumns(messageCursor)
             val batch = ArrayList<Message>(BATCH)
             messageCursor.forEach { cursor ->
                 tryOrNull {
                     syncProgress.tryEmit(SyncRepository.SyncProgress.Running(max, ++progress, false))
-                    batch += cursorToMessage.map(Pair(cursor, messageColumns)).apply {
+                    batch += cursorToMessage.mapWithoutMmsAddress(Pair(cursor, messageColumns)).apply {
+                        if (isMms()) mmsCount++
                         persistedMessages[AppOnlyMessageFields.key(this)]?.applyTo(this)
                     }
                 }
-                if (batch.size == BATCH) { messageDao.upsert(batch); batch.clear() }
+                if (batch.size == BATCH) { saveMessages(batch); batch.clear() }
             }
-            messageDao.upsert(batch)
+            saveMessages(batch)
         }
+        val messagesMs = lap()
 
         // Migrate blocked conversations from 2.7.3
         oldBlockedSenders
@@ -237,6 +256,7 @@ class SyncRepositoryImpl @Inject constructor(
                 }
             }
         }
+        val conversationsMs = lap()
 
         // Sync recipients
         saveContacts(contacts)
@@ -253,13 +273,20 @@ class SyncRepositoryImpl @Inject constructor(
                 }
             }
         }
+        val recipientsMs = lap()
 
         syncProgress.tryEmit(SyncRepository.SyncProgress.ParsingEmojis(0, 0, true))
 
         // Now that we have all the messages, we can scan for emoji reactions
         reactions.deleteAndReparseAllEmojiReactions(onProgress = { syncProgress.value = it })
+        val emojiMs = lap()
 
         database.syncLogDao().insert(SyncLog())
+        Timber.i(
+            "Full sync: setup ${setupMs}ms, parts ${partsMs}ms, messages ${messagesMs}ms " +
+                "(senders of $mmsCount MMS ${senderNs / 1_000_000}ms), " +
+                "conversations ${conversationsMs}ms, recipients ${recipientsMs}ms, emoji reactions ${emojiMs}ms"
+        )
     }
 
     override fun syncMessage(uri: Uri, messageId: Long): Message? {
@@ -419,6 +446,8 @@ class SyncRepositoryImpl @Inject constructor(
 
     private companion object {
         const val BATCH = 500
+        // Picture message senders looked up at once during a full sync
+        const val MMS_SENDER_LOOKUPS = 16
     }
 
 }
@@ -485,5 +514,24 @@ internal class AppOnlyConversationFields(
             c.archived, c.blocked, c.pinned, c.name, c.blockingClient, c.blockReason,
             c.categoryOverride, c.sendAsGroup, c.draft, c.draftDate
         )
+    }
+}
+
+/**
+ * Fills in each picture message's sender, [parallel] provider queries at a time (about 6 ms each on
+ * an S23+; one at a time they were most of a full sync). A message whose lookup throws is left out,
+ * as when reading it fails.
+ */
+internal fun fillMmsAddresses(messages: List<Message>, parallel: Int, lookup: (Long) -> String): List<Message> {
+    val pool = Executors.newFixedThreadPool(parallel)
+    try {
+        val senders = messages.map { message ->
+            if (message.isMms()) pool.submit(Callable { lookup(message.contentId) }) else null
+        }
+        return messages.zip(senders).mapNotNull { (message, sender) ->
+            if (sender == null) message else tryOrNull { message.apply { address = sender.get() } }
+        }
+    } finally {
+        pool.shutdown()
     }
 }

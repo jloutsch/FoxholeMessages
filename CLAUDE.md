@@ -1311,6 +1311,14 @@ Realm instance and write back in batched transactions, the way
 with `.toList()` before writing: Realm queries are live, so writing the
 field you filtered on drops rows out from under the iteration.
 
+**Full sync speed (#195, measured on the S23+ 2026-12-04):** 75 s → 21 s for 19,370 messages. Each
+picture message's sender is a provider query of its own (about 6 ms); the sync now does them 16 at a
+time per batch (`fillMmsAddresses`), which is still most of the remaining time: 13.5 s for 8,411 MMS
+(15.7 s at 8 at a time, one run each).
+The emoji reparse reads each conversation's messages once instead of once per reaction (11 s → 1.3 s).
+Both log a timing line at INFO (`Full sync: …`, `Reparsed emoji reactions …`), readable in a release
+build's logcat.
+
 Related: resolve per-address lookups **once per address, not once per
 message** (`MessageCategorizer.bulkCategorizer()`). `categorize()`
 issues a cross-process contacts query, and every message in a thread

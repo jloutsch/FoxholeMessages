@@ -70,7 +70,10 @@ class CursorToMessageImpl @Inject constructor(
             Mms.STATUS
     )
 
-    override fun map(from: Pair<Cursor, CursorToMessage.MessageColumns>): Message {
+    override fun map(from: Pair<Cursor, CursorToMessage.MessageColumns>): Message =
+        mapWithoutMmsAddress(from).apply { if (isMms()) address = mmsAddress(contentId) }
+
+    override fun mapWithoutMmsAddress(from: Pair<Cursor, CursorToMessage.MessageColumns>): Message {
         val cursor = from.first
         val columnsMap = from.second
 
@@ -108,7 +111,6 @@ class CursorToMessageImpl @Inject constructor(
 
                 Message.TYPE_MMS -> {
                     type = Message.TYPE_MMS
-                    address = getMmsAddress(contentId)
                     boxId = cursor.getInt(columnsMap.mmsMessageBox)
                     date *= 1000L
                     dateSent *= 1000L
@@ -154,7 +156,7 @@ class CursorToMessageImpl @Inject constructor(
         }
     }
 
-    private fun getMmsAddress(messageId: Long): String {
+    override fun mmsAddress(messageId: Long): String {
         val uri = Mms.CONTENT_URI.buildUpon()
                 .appendPath(messageId.toString())
                 .appendPath("addr").build()
