@@ -1,0 +1,39 @@
+// Records the startup profile and measures cold start (#170). Runs on an emulator or a phone:
+//   ./gradlew :presentation:generateReleaseBaselineProfile   (writes presentation/src/main/generated/baselineProfiles)
+//   ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -P android.testInstrumentationRunnerArguments.class=dev.octoshrimpy.quik.baselineprofile.StartupBenchmark
+// Both install the app as com.foxhole.messages.benchmark (debug key), next to the real app. With a
+// phone also plugged in, Gradle's connected tasks use every device: set ANDROID_SERIAL, or run the APKs
+// with adb -s and am instrument. On a phone the benchmark leaves the default SMS app alone.
+apply plugin: 'com.android.test'
+apply plugin: 'androidx.baselineprofile'
+
+android {
+    namespace 'dev.octoshrimpy.quik.baselineprofile'
+    compileSdk 37
+
+    defaultConfig {
+        // Recording a profile needs Android 9+ (rooted, like an emulator) or Android 13+
+        minSdk 28
+        targetSdk 37
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Benchmarks refuse to run on an emulator unless told to; its numbers only show the direction
+        testInstrumentationRunnerArgument "androidx.benchmark.suppressErrors", "EMULATOR"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    targetProjectPath = ":presentation"
+}
+
+baselineProfile {
+    useConnectedDevices = true
+}
+
+dependencies {
+    implementation "androidx.test.ext:junit:1.2.1"
+    implementation "androidx.test.uiautomator:uiautomator:2.3.0"
+    implementation "androidx.benchmark:benchmark-macro-junit4:$benchmark_version"
+}
