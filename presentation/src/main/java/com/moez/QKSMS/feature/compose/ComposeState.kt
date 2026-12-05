@@ -26,8 +26,6 @@ import dev.octoshrimpy.quik.model.Recipient
 
 data class ComposeState(
     val hasError: Boolean = false,
-    // The thread had messages and has none now (deleted from the inbox, or its last message trashed)
-    val threadEmptied: Boolean = false,
     val editingMode: Boolean = false,
     val threadId: Long = 0,
     val selectedChips: List<Recipient> = ArrayList(),

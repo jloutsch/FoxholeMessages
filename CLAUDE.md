@@ -1703,21 +1703,33 @@ unchanged. Design and plan: `docs/superpowers/`.
   activity from `ShownInbox.current` (the resumed `MainActivity`) when there is one. Starting from the
   application context or from the conversation itself stacks a second conversation instead.
 - **Back goes to the top-resumed activity**, which in a split is the conversation or the placeholder,
-  whichever side was touched last. From the conversation the order is: its own message selection or
+  regardless of which side was touched last. From the conversation the order is: its own message selection or
   search bar, then the inbox's open drawer or selection (`MainActivity.consumeBackForSplit`), then the
   conversation closes and the inbox stays as it was (a search or Archived page stays showing). From the
-  placeholder (nothing open) Back also leaves the inbox's Search and Archived pages, as it does on a phone.
-- **A deleted conversation closes its pane** (`ComposeState.threadEmptied`). Deleting trashes the
-  messages and keeps the row, so the thread never arrives as null.
+  placeholder (nothing open) Back also leaves the inbox's Search and Archived pages, as it does on a phone. Checked on `fox_fold36`: Back
+  with a conversation open closes the conversation whether the left or the right side was touched last.
+- **A deleted conversation closes its pane** (`ThreadEmptiedTracker`, `ComposeViewModel.threadEmptiedEvents`).
+  Deleting trashes the messages and keeps the row, so the thread never arrives as null; the tracker reads
+  `lastMessageId`, which both delete paths set to null. (The loaded last message is briefly null while a
+  delayed send is cancelled, so it is not used.) The pane skips its draft save before closing, or the typed
+  draft would write the conversation back into the inbox. It acts only on the moment the thread empties,
+  so an emptied thread at phone width doesn't close itself later on unfold.
 - **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the
   split returns when unfolded.
 - **Accepted behaviour:**
   - A notification tap opens the conversation full width over the inbox, because the notification's
     `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
     Tested, not adopted: starting `MainActivity` with `screen=compose` and a `threadId` splits when the
-    app is already open, but on a cold start the conversation still opens full width (`ShownInbox.current`
-    is null until Main resumes, so `Navigator` launches from the application context).
-  - The recipient picker (New message, widget "+") fills the window, then returns to the split.
+    app is already open, but on a cold start the conversation still opens full width. Probable cause, not
+    proven: `ShownInbox.current` is still null when `Navigator` runs, so it launches from the application
+    context.
+  - The recipient picker (New message, widget "+") fills the window, then returns to the split. The
+    widget's "+" stacks the new message on the right pane beside the open conversation.
+  - Forward from the open conversation replaces it in the split (reported in review, not tried on the emulator).
+  - Scroll position is not kept across fold and unfold: a thread scrolled to the top came back at the newest
+    message (checked on `fox_fold36`). The draft is kept.
+  - The QRF Reply popup is an overlay over the split. Its "Open conversation" item opens the conversation on
+    the right pane (checked on `fox_fold36`). The popup's own expand button only expands the popup.
   - A conversation shortcut or widget row opens on the right pane. With a conversation already open, the
     shortcut stacks a second one over it (the first stays underneath).
   - The "Starred" tab label is cut off until the tab strip is scrolled; the strip scrolls, so nothing is lost.

@@ -258,6 +258,13 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             val inboxFirst = splitWithInbox && !viewModel.backHasWorkHere() && inbox?.consumeBackForSplit() == true
             if (!inboxFirst) backPressedIntent.tryEmit(Unit)
         }
+        // Beside the inbox, a conversation deleted from the left gives way to the placeholder (#166)
+        viewModel.threadEmptiedEvents.collectIn(lifecycleScope) {
+            if (ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)) {
+                viewModel.skipDraftSave()
+                finish()
+            }
+        }
         showBackButton(true)
         viewModel.bindView(this)
 
@@ -573,12 +580,6 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override fun render(state: ComposeState) {
         if (state.hasError) {
             threadGone()
-            return
-        }
-
-        // Beside the inbox, a conversation deleted from the left gives way to the placeholder (#166)
-        if (state.threadEmptied && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)) {
-            finish()
             return
         }
 
