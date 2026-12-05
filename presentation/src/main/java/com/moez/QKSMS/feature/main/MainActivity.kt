@@ -181,6 +181,17 @@ class MainActivity : QkThemedActivity(), MainView {
     private val changelogDialog by lazy { ChangelogDialog(this) }
     private val backPressedEvents = events<NavItem>()
 
+    /**
+     * Next to a conversation, Android sends Back to the conversation on the right whichever side was
+     * touched last. The conversation asks here first, so Back closes the drawer, the search or a
+     * selection on the left before it closes the conversation (#166). True if it did.
+     */
+    fun consumeBackForSplit(): Boolean {
+        if (!viewModel.backHasWorkHere()) return false
+        backPressedEvents.tryEmit(NavItem.BACK)
+        return true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AndroidInjection.inject(this)
         super.onCreate(savedInstanceState)

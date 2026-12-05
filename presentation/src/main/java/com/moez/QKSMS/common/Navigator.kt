@@ -37,6 +37,7 @@ import dev.octoshrimpy.quik.feature.messageutils.MessageUtilsActivity
 import dev.octoshrimpy.quik.feature.settings.messagesorting.notifications.CategoryNotificationActivity
 import dev.octoshrimpy.quik.feature.scheduled.ScheduledActivity
 import dev.octoshrimpy.quik.feature.settings.SettingsActivity
+import dev.octoshrimpy.quik.feature.twopane.ShownInbox
 import dev.octoshrimpy.quik.model.ScheduledMessage
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -63,7 +64,7 @@ class Navigator @Inject constructor(
             }
             ?.let { intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(it)) }
 
-        startActivity(intent)
+        startConversationScreen(intent)
     }
 
     fun showCompose(scheduledMessage: ScheduledMessage) {
@@ -99,7 +100,17 @@ class Navigator @Inject constructor(
         val intent = Intent(context, ComposeActivity::class.java)
                 .putExtra("threadId", threadId)
                 .putExtra("query", query)
-        startActivity(intent)
+        startConversationScreen(intent)
+    }
+
+    /**
+     * While the inbox is on screen, launch from it, not the application context, so a wide screen's
+     * split replaces the right-hand pane instead of stacking on it (#166). Otherwise (QRF Reply,
+     * workers, a full-width conversation) keep the plain new-task launch.
+     */
+    private fun startConversationScreen(intent: Intent) {
+        val inbox = ShownInbox.current
+        if (inbox != null) inbox.startActivity(intent) else startActivity(intent)
     }
 
     fun showConversationInfo(threadId: Long) {

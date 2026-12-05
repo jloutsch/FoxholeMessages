@@ -223,6 +223,11 @@ class MainViewModel @Inject constructor(
     }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class) // debounce, flatMapLatest: stable in practice
+    /** True while Back would close the drawer, the search, a selection or Archived, not leave the inbox. */
+    fun backHasWorkHere(): Boolean = with(state.value) {
+        drawerOpen || page is Searching || page is Archived || (page is Inbox && page.selected > 0)
+    }
+
     override fun bindView(view: MainView) {
         super.bindView(view)
 

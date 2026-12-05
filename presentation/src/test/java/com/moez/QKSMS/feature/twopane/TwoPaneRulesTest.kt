@@ -81,4 +81,19 @@ class TwoPaneRulesTest {
         assertFalse(named.contains(BubbleActivity::class.java.name))
         assertFalse(named.contains(QkReplyActivity::class.java.name))
     }
+
+    /** Without this property Window 1.5 reports ERROR_SPLIT_PROPERTY_NOT_DECLARED and splits never form. */
+    @Test fun manifestDeclaresSplitsEnabled() {
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        assertTrue(
+            Regex("""<property\s+android:name="android\.window\.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED"\s+android:value="true"\s*/>""")
+                .containsMatchIn(manifest)
+        )
+    }
+
+    /** The placeholder's split must match the conversation's, or the divider jumps when one opens. */
+    @Test fun placeholderUsesSameRatio() {
+        val rule = rules().filterIsInstance<SplitPlaceholderRule>().single()
+        assertEquals(SplitAttributes.SplitType.ratio(0.4f), rule.defaultSplitAttributes.splitType)
+    }
 }

@@ -30,10 +30,10 @@ object TwoPane {
         val conversation = ComponentName(context, ComposeActivity::class.java)
         val placeholder = ComponentName(context, SplitPlaceholderActivity::class.java)
 
+        val attributes = SplitAttributes.Builder().setSplitType(SplitAttributes.SplitType.ratio(0.4f)).build()
+
         val split = SplitPairRule.Builder(setOf(SplitPairFilter(inbox, conversation, null)))
-            .setDefaultSplitAttributes(
-                SplitAttributes.Builder().setSplitType(SplitAttributes.SplitType.ratio(0.4f)).build()
-            )
+            .setDefaultSplitAttributes(attributes)
             .setClearTop(true)
             .setFinishPrimaryWithSecondary(SplitRule.FinishBehavior.NEVER)
             .setFinishSecondaryWithPrimary(SplitRule.FinishBehavior.ALWAYS)
@@ -42,7 +42,7 @@ object TwoPane {
         val placeholderRule = SplitPlaceholderRule.Builder(
             setOf(ActivityFilter(inbox, null)),
             Intent().setComponent(placeholder)
-        ).build()
+        ).setDefaultSplitAttributes(attributes).build()
 
         val untouched = setOf(
             MainActivity::class.java, ComposeActivity::class.java, SplitPlaceholderActivity::class.java,

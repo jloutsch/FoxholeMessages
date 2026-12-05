@@ -200,7 +200,12 @@ class ComposeViewModel @Inject constructor(
         // A deleted conversation arrives as null, which closes the screen (hasError)
         val initialConversation: Flow<Conversation> = threadId.takeIf { it != 0L }
             ?.let { id -> conversationRepo.observeConversation(id) }
-            ?.onEach { conversation -> if (conversation == null) newState { copy(hasError = true) } }
+            ?.onEach { conversation ->
+                if (conversation == null) newState { copy(hasError = true) }
+                // Deleting a conversation trashes its messages and keeps the row, so it never arrives as null
+                else if (conversation.lastMessage != null) threadHadMessages = true
+                else if (threadHadMessages) newState { copy(threadEmptied = true) }
+            }
             ?.filterNotNull()
             ?: emptyFlow()
 
@@ -348,6 +353,8 @@ class ComposeViewModel @Inject constructor(
     }
 
     @SuppressLint("StringFormatInvalid")
+    private var threadHadMessages = false
+
     override fun bindView(view: ComposeView) {
         super.bindView(view)
 

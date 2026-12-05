@@ -75,6 +75,11 @@
         android:supportsRtl="true"
         android:theme="@style/AppLaunchTheme">
 
+        <!-- Without this, Jetpack WindowManager 1.5 refuses every embedding rule (#166). -->
+        <property
+            android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED"
+            android:value="true" />
+
         <activity
             android:name=".feature.main.MainActivity"
             android:exported="true"

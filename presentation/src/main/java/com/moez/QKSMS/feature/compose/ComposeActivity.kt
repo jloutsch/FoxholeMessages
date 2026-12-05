@@ -20,6 +20,9 @@
 
 package dev.octoshrimpy.quik.feature.compose
 
+import androidx.window.embedding.ActivityEmbeddingController
+import dev.octoshrimpy.quik.feature.main.MainActivity
+import dev.octoshrimpy.quik.feature.twopane.ShownInbox
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
@@ -248,7 +251,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         super.onCreate(savedInstanceState)
         binding = ComposeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        onBack { backPressedIntent.tryEmit(Unit) }
+        onBack {
+            val inbox = ShownInbox.current as? MainActivity
+            val splitWithInbox = inbox != null && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)
+            if (!(splitWithInbox && inbox?.consumeBackForSplit() == true)) backPressedIntent.tryEmit(Unit)
+        }
         showBackButton(true)
         viewModel.bindView(this)
 
@@ -564,6 +571,12 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override fun render(state: ComposeState) {
         if (state.hasError) {
             threadGone()
+            return
+        }
+
+        // Beside the inbox, a conversation deleted from the left gives way to the placeholder (#166)
+        if (state.threadEmptied && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)) {
+            finish()
             return
         }
 
