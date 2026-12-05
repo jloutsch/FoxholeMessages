@@ -49,6 +49,12 @@ android {
         }
     }
 
+    // Lists the app's languages for Android 13+'s per-app language setting (#168), from the
+    // res/values-<language> folders; the default language is in res/resources.properties.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     dependenciesInfo {
         // Disables dependency metadata when building APKs.
         includeInApk = false
@@ -232,6 +238,8 @@ tasks.withType(Test).configureEach {
     inputs.dir("../metadata/en-US/changelogs")
     inputs.file("../fdroid/metadata/com.foxhole.messages.yml")
     inputs.files("src/main/res/xml/shortcuts.xml", "src/debug/res/xml/shortcuts.xml", "src/fdroid/res/xml/shortcuts.xml")
+    // LocaleConfigTest reads these
+    inputs.dir("src/main/res").withPropertyName("mainRes")
 }
 
 // One profile for every release-type build (release, fdroid), kept in src/main/generated/baselineProfiles
