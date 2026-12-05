@@ -1634,6 +1634,31 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   Back and Up fold it and reopen on the same thread. Real phones can't fake an incoming text, so an
   emulator is the way to test bubbles without a SIM. Not checked: stock Android 13–16.
 
+### Startup profile (#170, measured on the S23+ 2026-12-04)
+
+A baseline profile tells Android which code to compile ahead of time. It is
+`presentation/src/main/generated/baselineProfiles/baseline-prof.txt`, recorded by the `:baselineprofile`
+module (benchmark 1.5.0 plugin) and committed; `androidx.profileinstaller` hands it to Android on
+sideloaded installs. R8 rewrites its names for the shrunk build. Cold start to the inbox on the S23+:
+median 415 ms without it, 354 ms with it (10 runs each). An emulator on the Mac showed no clear
+difference: its processor is too fast for this to show.
+
+- **Re-record it** after big changes to startup, the inbox or the thread screen: `BaselineProfileGenerator`
+  (cold start, scroll the inbox, open and scroll a conversation). Measure with `StartupBenchmark`.
+- **The benchmark builds are `com.foxhole.messages.benchmark`**, signed with the debug key, so they
+  install next to the real app (`androidComponents` block in `presentation/build.gradle`).
+- **The inbox needs the default SMS role**: without it the app asks for the role on every open and never
+  syncs. The tests take the role only on an emulator. On a phone, make the benchmark app the default
+  by hand for the run and give it back afterwards (`cmd role add-role-holder android.app.role.SMS …`).
+- **On an emulator, texts must come from contacts**, or they sort into Promotions and the Personal tab
+  the app opens on stays empty.
+- **With a phone also plugged in**, Gradle's connected tasks (`generateReleaseBaselineProfile`,
+  `connectedBenchmarkReleaseAndroidTest`) install on every device. Set `ANDROID_SERIAL`, or install the
+  APKs with `adb -s` and run `am instrument` (how it was done here).
+- Benchmark 1.5 writes only a startup profile (`…-startup-prof.txt`) when `includeInStartupProfile` is
+  on; it was copied to `baseline-prof.txt`. The startup profile itself (DEX layout) needs
+  `dexLayoutOptimization`, not turned on.
+
 ### Reactions to pictures (verified 2026-11-21)
 
 Reported as "RCS emojis broke again", but it was never a regression:
