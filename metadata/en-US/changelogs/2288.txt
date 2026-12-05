@@ -1,0 +1,2 @@
+What's new in 2.12.3:
+- Importing your messages (first start, Sync messages, restoring a backup) is about three times faster.
