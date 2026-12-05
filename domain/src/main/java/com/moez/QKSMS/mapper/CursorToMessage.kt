@@ -29,6 +29,15 @@ interface CursorToMessage : Mapper<Pair<Cursor, CursorToMessage.MessageColumns>,
 
     fun getMessagesCursor(): Cursor?
 
+    /**
+     * [map] without the picture message's sender, which takes a provider query of its own; the full
+     * sync looks those up several at a time with [mmsAddress].
+     */
+    fun mapWithoutMmsAddress(from: Pair<Cursor, MessageColumns>): Message
+
+    /** The sender of the picture message with this provider id, or "" if it has none. */
+    fun mmsAddress(messageId: Long): String
+
     class MessageColumns(private val cursor: Cursor) {
 
         val msgType by lazy { getColumnIndex(MmsSms.TYPE_DISCRIMINATOR_COLUMN) }

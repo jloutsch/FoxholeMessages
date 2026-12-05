@@ -119,15 +119,17 @@ class EmojiReactionRepositoryImpl @Inject constructor(
      * Search for messages in the same thread with matching text content
      * We'll search recent messages first
      */
-    fun findTargetMessage(reactionMessage: Message, reaction: ParsedEmojiReaction): Message? {
+    fun findTargetMessage(
+        reactionMessage: Message,
+        reaction: ParsedEmojiReaction,
+        threads: MutableMap<Long, List<Message>>? = null
+    ): Message? {
         if (reaction.targetsAttachment) return findAttachmentTarget(reactionMessage)
 
         val threadId = reactionMessage.threadId
         val originalMessageText = reaction.originalMessage
-        val startTime = System.currentTimeMillis()
-        val messages = relations.threadMessages(threadId, database.messageDao().inThreadNewestFirst(threadId))
-        val endTime = System.currentTimeMillis()
-        Timber.d("Found ${messages.size} messages as potential emoji targets in ${endTime - startTime}ms")
+        val load = { relations.threadMessages(threadId, database.messageDao().inThreadNewestFirst(threadId)) }
+        val messages = threads?.getOrPut(threadId, load) ?: load()
 
         val originalMessageRegex = parseTruncatedMessages(originalMessageText)
         val match = messages.find { message ->
@@ -293,6 +295,9 @@ class EmojiReactionRepositoryImpl @Inject constructor(
         var parseNs = 0L
         var lookupNs = 0L
         var saveNs = 0L
+        // Each conversation's messages, read once: reading them for every reaction took the S23+'s
+        // reparse to 11 s. Only their text and ids are used, which the reparse doesn't change.
+        val threads = HashMap<Long, List<Message>>()
 
         allMessages.forEach { message ->
             val text = message.getText(false)
@@ -304,7 +309,7 @@ class EmojiReactionRepositoryImpl @Inject constructor(
             if (parsedReaction != null) {
                 reactionsParsed++
                 mark = System.nanoTime()
-                val targetMessage = findTargetMessage(message, parsedReaction)
+                val targetMessage = findTargetMessage(message, parsedReaction, threads)
                 lookupNs += System.nanoTime() - mark
                 if (targetMessage != null) targetsFound++
                 mark = System.nanoTime()
