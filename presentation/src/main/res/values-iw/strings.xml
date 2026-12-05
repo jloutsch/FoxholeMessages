@@ -327,4 +327,10 @@
         <item>חחח</item>
         <item>הכול בסדר</item>
     </string-array>
+    <string name="tab_personal">אישי</string>
+    <string name="tab_transactions">עסקאות</string>
+    <string name="tab_promotions">קידומי מכירות</string>
+    <string name="tab_starred">מסומנות בכוכב</string>
+    <string name="tab_starred_empty">הודעות שסימנת בכוכב יופיעו כאן</string>
+    <string name="tab_rename_hint">שם הכרטיסייה</string>
 </resources>

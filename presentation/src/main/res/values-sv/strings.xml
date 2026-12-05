@@ -346,4 +346,10 @@
     <string name="messageLinkHandling_dialog_title">Varning för extern länk</string>
     <string name="message_content_filters_add_cd">Skapa ett nytt filter</string>
     <string name="message_content_filters_dialog_hint">Ord, fras eller reguljärt uttryck</string>
+    <string name="tab_personal">Personligt</string>
+    <string name="tab_transactions">Transaktioner</string>
+    <string name="tab_promotions">Kampanjer</string>
+    <string name="tab_starred">Stjärnmärkta</string>
+    <string name="tab_starred_empty">Meddelanden som du stjärnmärker visas här</string>
+    <string name="tab_rename_hint">Flikens namn</string>
 </resources>

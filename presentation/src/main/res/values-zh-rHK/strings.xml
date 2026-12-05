@@ -318,4 +318,10 @@
         <item>啊哈哈哈哈</item>
         <item>好的</item>
     </string-array>
+    <string name="tab_personal">個人</string>
+    <string name="tab_transactions">交易</string>
+    <string name="tab_promotions">推廣</string>
+    <string name="tab_starred">已加星號</string>
+    <string name="tab_starred_empty">你加星號的訊息會在這裡顯示</string>
+    <string name="tab_rename_hint">分頁名稱</string>
 </resources>

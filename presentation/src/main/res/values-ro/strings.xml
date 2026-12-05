@@ -389,4 +389,10 @@
     <string name="messageLinkHandling_dialog_positive">Da, deschide link-ul</string>
     <string name="messageLinkHandling_dialog_negative">Nu</string>
     <string name="error_stt_toast">Nici un serviciu vorbire-în-text disponibil</string>
+    <string name="tab_personal">Personale</string>
+    <string name="tab_transactions">Tranzacții</string>
+    <string name="tab_promotions">Promoții</string>
+    <string name="tab_starred">Cu stea</string>
+    <string name="tab_starred_empty">Mesajele marcate cu stea vor apărea aici</string>
+    <string name="tab_rename_hint">Numele filei</string>
 </resources>

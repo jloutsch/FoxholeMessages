@@ -415,4 +415,10 @@
     <string name="deduplicating_messages_no_messages">Keine doppelten Nachrichten gefunden.</string>
     <string name="deduplicating_messages_failed">Die Deduplizierung der Nachrichten ist fehlgeschlagen. Bitte versuche es erneut</string>
     <string name="compose_reactions_title">Reaktionen</string>
+    <string name="tab_personal">Persönlich</string>
+    <string name="tab_transactions">Transaktionen</string>
+    <string name="tab_promotions">Werbung</string>
+    <string name="tab_starred">Markiert</string>
+    <string name="tab_starred_empty">Nachrichten, die du mit einem Stern markierst, werden hier angezeigt</string>
+    <string name="tab_rename_hint">Name des Tabs</string>
 </resources>

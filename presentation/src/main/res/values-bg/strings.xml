@@ -330,4 +330,10 @@
     <string name="message_management_title">Управление на съобщения</string>
     <string name="compose_reactions_title">Емоции</string>
     <string name="notification_foreground_worker_channel_name">Известия на нишката, получаваща съобщения</string>
+    <string name="tab_personal">Лични</string>
+    <string name="tab_transactions">Транзакции</string>
+    <string name="tab_promotions">Промоции</string>
+    <string name="tab_starred">Със звезда</string>
+    <string name="tab_starred_empty">Съобщенията, които отбележите със звезда, ще се показват тук</string>
+    <string name="tab_rename_hint">Име на раздела</string>
 </resources>

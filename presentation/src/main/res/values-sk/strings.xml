@@ -327,4 +327,10 @@
         <item>LOL</item>
         <item>To je v poriadku</item>
     </string-array>
+    <string name="tab_personal">Osobné</string>
+    <string name="tab_transactions">Transakcie</string>
+    <string name="tab_promotions">Propagácie</string>
+    <string name="tab_starred">S hviezdičkou</string>
+    <string name="tab_starred_empty">Tu sa zobrazia správy, ktoré označíte hviezdičkou</string>
+    <string name="tab_rename_hint">Názov karty</string>
 </resources>

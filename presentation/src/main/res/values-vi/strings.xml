@@ -409,4 +409,10 @@
         <item quantity="other">Đã bỏ lưu trữ %d cuộc trò chuyện</item>
     </plurals>
     <string name="notification_foreground_worker_channel_name">Nhận thông báo về tin nhắn</string>
+    <string name="tab_personal">Cá nhân</string>
+    <string name="tab_transactions">Giao dịch</string>
+    <string name="tab_promotions">Khuyến mại</string>
+    <string name="tab_starred">Có gắn dấu sao</string>
+    <string name="tab_starred_empty">Tin nhắn bạn gắn dấu sao sẽ xuất hiện tại đây</string>
+    <string name="tab_rename_hint">Tên thẻ</string>
 </resources>

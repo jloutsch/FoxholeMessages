@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>That\'s okay</item>
     </string-array>
+    <string name="tab_personal">व्यक्तिगत</string>
+    <string name="tab_transactions">कारोबार</string>
+    <string name="tab_promotions">प्रचार</string>
+    <string name="tab_starred">तारा लगाइएका</string>
+    <string name="tab_starred_empty">तपाईंले तारा लगाउनुभएका म्यासेजहरू यहाँ देखिनेछन्</string>
+    <string name="tab_rename_hint">ट्याबको नाम</string>
 </resources>

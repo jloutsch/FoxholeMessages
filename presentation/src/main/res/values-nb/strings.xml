@@ -411,4 +411,10 @@
     <string name="message_content_filters_dialog_title">Fjern matchende meldinger</string>
     <string name="speak_unseen_messages">Snakk usette meldinger</string>
     <string name="compose_attach_file_cd">Legg til fil</string>
+    <string name="tab_personal">Personlig</string>
+    <string name="tab_transactions">Transaksjoner</string>
+    <string name="tab_promotions">Kampanjer</string>
+    <string name="tab_starred">Stjernemerket</string>
+    <string name="tab_starred_empty">Meldinger du stjernemerker, vises her</string>
+    <string name="tab_rename_hint">Navn på fanen</string>
 </resources>

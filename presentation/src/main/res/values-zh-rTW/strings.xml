@@ -410,4 +410,10 @@
     <string name="deduplicating_messages_failed">訊息去重失敗，請再試一次</string>
     <string name="compose_reactions_title">反應</string>
     <string name="notification_foreground_worker_channel_name">接收訊息服務通知</string>
+    <string name="tab_personal">個人</string>
+    <string name="tab_transactions">交易</string>
+    <string name="tab_promotions">促銷</string>
+    <string name="tab_starred">已加星號</string>
+    <string name="tab_starred_empty">你加上星號的訊息會顯示在這裡</string>
+    <string name="tab_rename_hint">分頁名稱</string>
 </resources>

@@ -318,4 +318,10 @@
         <item>555</item>
         <item>ไม่เป็นไร</item>
     </string-array>
+    <string name="tab_personal">ส่วนตัว</string>
+    <string name="tab_transactions">ธุรกรรม</string>
+    <string name="tab_promotions">โปรโมชัน</string>
+    <string name="tab_starred">ติดดาว</string>
+    <string name="tab_starred_empty">ข้อความที่คุณติดดาวจะปรากฏที่นี่</string>
+    <string name="tab_rename_hint">ชื่อแท็บ</string>
 </resources>
