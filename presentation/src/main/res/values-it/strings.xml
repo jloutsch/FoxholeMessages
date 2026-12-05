@@ -410,4 +410,10 @@
     <string name="button_clear">Pulisci</string>
     <string name="notification_foreground_worker_title">Ricezione messaggio</string>
     <string name="compose_reactions_title">Reazioni</string>
+    <string name="tab_personal">Personali</string>
+    <string name="tab_transactions">Transazioni</string>
+    <string name="tab_promotions">Promozioni</string>
+    <string name="tab_starred">Speciali</string>
+    <string name="tab_starred_empty">I messaggi contrassegnati come speciali verranno visualizzati qui</string>
+    <string name="tab_rename_hint">Nome della scheda</string>
 </resources>

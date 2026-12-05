@@ -416,4 +416,10 @@
     <string name="deduplicating_messages_failed">Az ismétlődések kiszűrése sikertelen, próbálja meg újra</string>
     <string name="compose_reactions_title">Reakciók</string>
     <string name="notification_foreground_worker_channel_name">Üzenetfogadás értesítés</string>
+    <string name="tab_personal">Személyes</string>
+    <string name="tab_transactions">Tranzakciók</string>
+    <string name="tab_promotions">Promóciók</string>
+    <string name="tab_starred">Csillagozott</string>
+    <string name="tab_starred_empty">A csillaggal megjelölt üzenetek itt jelennek meg</string>
+    <string name="tab_rename_hint">Lap neve</string>
 </resources>

@@ -320,4 +320,10 @@
         <item>웃음</item>
         <item>괜찮아요</item>
     </string-array>
+    <string name="tab_personal">개인</string>
+    <string name="tab_transactions">거래</string>
+    <string name="tab_promotions">프로모션</string>
+    <string name="tab_starred">별표</string>
+    <string name="tab_starred_empty">별표한 메시지가 여기에 표시됩니다</string>
+    <string name="tab_rename_hint">탭 이름</string>
 </resources>

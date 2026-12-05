@@ -321,4 +321,10 @@
         <item>சசி(சத்தமாக சிரிக்கிறேன்)</item>
         <item>அது பரவாயில்லை</item>
     </string-array>
+    <string name="tab_personal">தனிப்பட்டவை</string>
+    <string name="tab_transactions">பரிவர்த்தனைகள்</string>
+    <string name="tab_promotions">விளம்பரங்கள்</string>
+    <string name="tab_starred">நட்சத்திரமிட்டவை</string>
+    <string name="tab_starred_empty">நீங்கள் நட்சத்திரமிடும் மெசேஜ்கள் இங்கே காட்டப்படும்</string>
+    <string name="tab_rename_hint">தாவலின் பெயர்</string>
 </resources>

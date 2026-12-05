@@ -394,4 +394,10 @@
     <string name="messageLinkHandling_dialog_negative">Nee</string>
     <string name="error_stt_toast">Sorry, er was een fout bij het laden van de spraak-naar-tekst provider.</string>
     <string name="messages_text_share_file_error">Oeps! Iets ging er fout bij het delen</string>
+    <string name="tab_personal">Persoonlijk</string>
+    <string name="tab_transactions">Transacties</string>
+    <string name="tab_promotions">Promoties</string>
+    <string name="tab_starred">Met ster</string>
+    <string name="tab_starred_empty">Berichten die je een ster geeft, worden hier weergegeven</string>
+    <string name="tab_rename_hint">Tabbladnaam</string>
 </resources>

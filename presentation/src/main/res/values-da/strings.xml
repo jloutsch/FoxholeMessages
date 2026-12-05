@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>Det er OK</item>
     </string-array>
+    <string name="tab_personal">Personlige</string>
+    <string name="tab_transactions">Transaktioner</string>
+    <string name="tab_promotions">Kampagner</string>
+    <string name="tab_starred">Stjernemarkerede</string>
+    <string name="tab_starred_empty">Beskeder, du stjernemarkerer, vises her</string>
+    <string name="tab_rename_hint">Fanens navn</string>
 </resources>

@@ -430,4 +430,10 @@
     <string name="deduplicating_messages_failed">Deduplikace zpráv se nezdařila, zkuste to znovu</string>
     <string name="compose_reactions_title">Reakce</string>
     <string name="notification_foreground_worker_channel_name">Oznámení pro pracovníka o přijetí zprávy</string>
+    <string name="tab_personal">Osobní</string>
+    <string name="tab_transactions">Transakce</string>
+    <string name="tab_promotions">Propagace</string>
+    <string name="tab_starred">S hvězdičkou</string>
+    <string name="tab_starred_empty">Zde se zobrazí zprávy, které označíte hvězdičkou</string>
+    <string name="tab_rename_hint">Název karty</string>
 </resources>

@@ -407,4 +407,10 @@
     <string name="compose_reactions_title">واکنش‌ها</string>
     <string name="deduplicate_messages_category">پیام‌های دو باره</string>
     <string name="deduplicate_messages_title">سِتُردن پیام‌های همسان</string>
+    <string name="tab_personal">شخصی</string>
+    <string name="tab_transactions">تراکنش‌ها</string>
+    <string name="tab_promotions">تبلیغات</string>
+    <string name="tab_starred">ستاره‌دار</string>
+    <string name="tab_starred_empty">پیام‌هایی که ستاره‌دار می‌کنید اینجا نشان داده می‌شوند</string>
+    <string name="tab_rename_hint">نام برگه</string>
 </resources>

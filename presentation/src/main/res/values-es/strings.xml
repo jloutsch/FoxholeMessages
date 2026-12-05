@@ -419,4 +419,10 @@
     <string name="deduplicating_messages_finished">¡Finalizó la desduplicación de mensajes!</string>
     <string name="deduplicating_messages_no_messages">No se encontraron mensajes duplicados.</string>
     <string name="deduplicating_messages_failed">La desduplición de mensajes falló, por favor inténtalo de nuevo</string>
+    <string name="tab_personal">Personal</string>
+    <string name="tab_transactions">Transacciones</string>
+    <string name="tab_promotions">Promociones</string>
+    <string name="tab_starred">Destacados</string>
+    <string name="tab_starred_empty">Los mensajes que destaques aparecerán aquí</string>
+    <string name="tab_rename_hint">Nombre de la pestaña</string>
 </resources>

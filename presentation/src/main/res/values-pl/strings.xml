@@ -453,4 +453,10 @@
     <string name="deduplicating_messages_no_messages">Nie znaleziono zduplikowanych wiadomości.</string>
     <string name="deduplicating_messages_failed">Deduplikacja wiadomości nie powiodła się. Spróbuj ponownie</string>
     <string name="notification_foreground_worker_channel_name">Powiadomienie dla modułu obsługującego odbiór wiadomości</string>
+    <string name="tab_personal">Osobiste</string>
+    <string name="tab_transactions">Transakcje</string>
+    <string name="tab_promotions">Promocje</string>
+    <string name="tab_starred">Oznaczone gwiazdką</string>
+    <string name="tab_starred_empty">Tutaj pojawią się wiadomości oznaczone gwiazdką</string>
+    <string name="tab_rename_hint">Nazwa karty</string>
 </resources>

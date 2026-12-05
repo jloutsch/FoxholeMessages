@@ -415,4 +415,10 @@
     <string name="messageLinkHandling_dialog_negative">नहीं</string>
     <string name="error_stt_toast">माफ़ करें, स्पीच-टू-टेक्स्ट लोड करने में त्रुटि हुई।</string>
     <string name="messages_text_share_file_error">ओह! साझा करते समय कुछ गड़बड़ हो गई</string>
+    <string name="tab_personal">निजी</string>
+    <string name="tab_transactions">लेन-देन</string>
+    <string name="tab_promotions">प्रमोशन</string>
+    <string name="tab_starred">तारांकित</string>
+    <string name="tab_starred_empty">आप जिन मैसेज को तारांकित करेंगे, वे यहां दिखेंगे</string>
+    <string name="tab_rename_hint">टैब का नाम</string>
 </resources>

@@ -416,4 +416,10 @@
     <string name="deduplicating_messages_failed">İletilerin tekilleştirilmesi başarısız oldu, lütfen yeniden deneyin</string>
     <string name="deduplicating_messages_no_messages">Tekrar eden ileti bulunamadı.</string>
     <string name="notification_foreground_worker_channel_name">İleti alma işleyicisi bildirimi</string>
+    <string name="tab_personal">Kişisel</string>
+    <string name="tab_transactions">İşlemler</string>
+    <string name="tab_promotions">Promosyonlar</string>
+    <string name="tab_starred">Yıldızlı</string>
+    <string name="tab_starred_empty">Yıldızladığınız mesajlar burada görünür</string>
+    <string name="tab_rename_hint">Sekme adı</string>
 </resources>
