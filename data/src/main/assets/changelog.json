@@ -1,5 +1,14 @@
 [
   {
+    "versionCode": 2288,
+    "versionName": "2.12.3",
+    "added": [],
+    "improved": [
+      "Importing your messages (first start, Sync messages, restoring a backup) is about three times faster"
+    ],
+    "fixed": []
+  },
+  {
     "versionCode": 2287,
     "versionName": "2.12.2",
     "added": [],
