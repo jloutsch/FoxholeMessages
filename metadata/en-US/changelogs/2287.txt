@@ -1,0 +1,4 @@
+What's new in 2.12.2:
+- The app starts faster.
+- Fixed: emoji-only messages show at full size when the app opens straight into a conversation.
+- Fixed: a bubble for a conversation that no longer exists removes itself.

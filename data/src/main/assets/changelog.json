@@ -1,5 +1,17 @@
 [
   {
+    "versionCode": 2287,
+    "versionName": "2.12.2",
+    "added": [],
+    "improved": [
+      "The app starts faster"
+    ],
+    "fixed": [
+      "Emoji-only messages show at full size when the app opens straight into a conversation",
+      "A bubble for a conversation that no longer exists removes itself instead of folding again each time"
+    ]
+  },
+  {
     "versionCode": 2286,
     "versionName": "2.12.1",
     "added": [],
