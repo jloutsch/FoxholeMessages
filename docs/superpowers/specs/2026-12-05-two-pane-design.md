@@ -55,8 +55,10 @@ foldable or tablet, so this follows Android's standard behaviour and is tested o
 ## How (decided)
 
 - Library: `androidx.window:window` 1.5.1 (latest stable on 2026-12-05).
-- Rules in an XML file (`res/xml/split_rules.xml`) loaded at app start (`RuleController`, through the
-  `androidx.startup` initializer the library documents):
+- Rules built in Kotlin (`TwoPane.rules(context)`) and handed to `RuleController` in
+  `QKApplication.onCreate`, before any screen opens. Kotlin rather than the library's XML format so the
+  "everything else fills the window" list is built from the app's own activity list (a new screen is
+  covered without anyone remembering to add it) and the rules can be unit-tested directly:
   - a split pair: primary `MainActivity`, secondary `ComposeActivity`, ratio 0.4, the library's default
     width thresholds, and the conversation replacing whatever was on the right;
   - a placeholder rule: a new small `SplitPlaceholderActivity` ("Pick a conversation") beside
