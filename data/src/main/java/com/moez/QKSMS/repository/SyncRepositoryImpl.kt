@@ -447,7 +447,7 @@ class SyncRepositoryImpl @Inject constructor(
     private companion object {
         const val BATCH = 500
         // Picture message senders looked up at once during a full sync
-        const val MMS_SENDER_LOOKUPS = 8
+        const val MMS_SENDER_LOOKUPS = 16
     }
 
 }
