@@ -57,6 +57,7 @@
              and the inner icon is match_parent so it tracks this automatically. -->
         <ImageView
             android:id="@+id/speechToTextIconBorder"
+            android:importantForAccessibility="no"
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:background="@drawable/circle"
@@ -463,6 +464,7 @@
 
     <View
         android:id="@+id/shadeBackground"
+        android:importantForAccessibility="no"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="#aa000000"

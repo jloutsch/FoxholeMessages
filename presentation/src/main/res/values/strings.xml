@@ -665,4 +665,20 @@
     <string name="error_stt_toast">Sorry, there was an error loading the Speech-To-Text provider.</string>
 
     <string name="messages_text_share_file_error">Oops! Something went wrong while sharing</string>
+
+    <!-- Read by TalkBack (#171) -->
+    <string name="a11y_message_you">You</string>
+    <string name="a11y_message_failed">not sent</string>
+    <string name="a11y_message_sending">sending</string>
+    <string name="a11y_message_starred">starred</string>
+    <string name="a11y_message_attachment">attachment</string>
+    <string name="a11y_remove">Remove</string>
+    <string name="a11y_remove_attachment">Remove attachment</string>
+    <string name="a11y_remove_recipient">Remove recipient</string>
+    <plurals name="a11y_conversation_unread">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+    <string name="a11y_conversation_pinned">pinned</string>
+    <string name="a11y_conversation_scheduled">scheduled message</string>
 </resources>

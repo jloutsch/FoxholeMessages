@@ -24,6 +24,7 @@
 
     <ImageView
         android:id="@+id/speakUnseenImage"
+        android:contentDescription="@string/speak_unseen_messages"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:paddingLeft="2dp"

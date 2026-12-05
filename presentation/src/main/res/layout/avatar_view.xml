@@ -37,6 +37,7 @@
 
     <ImageView
         android:id="@+id/icon"
+        android:importantForAccessibility="no"
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_gravity="center"
@@ -45,6 +46,7 @@
 
     <ImageView
         android:id="@+id/photo"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"

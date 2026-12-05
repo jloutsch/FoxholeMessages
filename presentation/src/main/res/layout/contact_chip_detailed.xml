@@ -77,6 +77,7 @@
 
     <ImageView
         android:id="@+id/delete"
+        android:contentDescription="@string/a11y_remove_recipient"
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:background="?attr/selectableItemBackground"
