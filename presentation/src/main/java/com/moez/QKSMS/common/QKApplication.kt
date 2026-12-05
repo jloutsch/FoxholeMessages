@@ -30,6 +30,7 @@ import dagger.android.AndroidInjector
 import dagger.android.DispatchingAndroidInjector
 import dagger.android.HasAndroidInjector
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.feature.twopane.TwoPane
 import dev.octoshrimpy.quik.common.util.FileLoggingTree
 import dev.octoshrimpy.quik.injection.AppComponentManager
 import dev.octoshrimpy.quik.injection.appComponent
@@ -67,6 +68,8 @@ class QKApplication : Application(), HasAndroidInjector {
         appComponent.inject(this)
 
         qkMigration.performMigration()
+
+        TwoPane.install(this)
 
         nightModeManager.updateCurrentTheme()
 

@@ -136,6 +136,9 @@
         <activity android:name=".feature.settings.SettingsActivity" />
         <activity android:name=".feature.settings.about.AboutActivity" />
         <activity
+            android:name=".feature.twopane.SplitPlaceholderActivity"
+            android:exported="false" />
+        <activity
             android:name=".feature.gallery.GalleryActivity"
             android:theme="@style/AppTheme.Gallery" />
         <activity android:name=".feature.conversationinfo.ConversationInfoActivity" />

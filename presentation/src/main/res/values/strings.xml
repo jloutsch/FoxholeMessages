@@ -687,4 +687,5 @@
     </plurals>
     <string name="a11y_conversation_pinned">pinned</string>
     <string name="a11y_conversation_scheduled">scheduled message</string>
+    <string name="two_pane_placeholder">Pick a conversation</string>
 </resources>
