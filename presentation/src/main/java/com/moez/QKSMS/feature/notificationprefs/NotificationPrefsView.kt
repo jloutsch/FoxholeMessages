@@ -21,11 +21,12 @@ package dev.octoshrimpy.quik.feature.notificationprefs
 import kotlinx.coroutines.flow.Flow
 import dev.octoshrimpy.quik.common.base.QkView
 import android.net.Uri
-import dev.octoshrimpy.quik.common.widget.PreferenceView
+import android.view.View
 
 interface NotificationPrefsView : QkView<NotificationPrefsState> {
 
-    val preferenceClickIntent: Flow<PreferenceView>
+    // A View, not PreferenceView: only the row's id is read, and tests can tap a plain view
+    val preferenceClickIntent: Flow<View>
     val previewModeSelectedIntent: Flow<Int>
     val ringtoneSelectedIntent: Flow<String>
     val actionsSelectedIntent: Flow<Int>
