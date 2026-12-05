@@ -24,7 +24,6 @@ import dev.octoshrimpy.quik.classifier.InboxTab
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.service.notification.StatusBarNotification
 import android.app.PendingIntent
 import android.content.ContentUris
 import android.content.Context
@@ -133,12 +132,6 @@ class NotificationManagerImpl @Inject constructor(
     /**
      * Updates the notification for a particular conversation
      */
-    /** Keeps an open bubble but takes its notification out of the shade, silently. */
-    private fun hideBubbleNotification(shown: StatusBarNotification) {
-        val quiet = Bubbles.quietBubble(context, shown.notification) ?: return
-        notificationManager.notify(shown.tag, shown.id, quiet)
-    }
-
     override fun update(threadId: Long) {
         // If notifications are disabled, don't do anything
         if (!prefs.notifications(threadId).get()) {
@@ -154,16 +147,7 @@ class NotificationManagerImpl @Inject constructor(
 
         // If there are no messages to be displayed, make sure that the notification is dismissed
         if (messages.isEmpty()) {
-            notificationManager.cancel(threadId.toInt() + 100000)
-
-            // Opening a bubble marks the thread read; cancelling its notification would close the bubble
-            val shown = notificationManager.activeNotifications.firstOrNull { it.id == threadId.toInt() }
-            if (Bubbles.keepNotification(shown?.notification?.flags)) {
-                hideBubbleNotification(shown!!)
-                return
-            }
-
-            notificationManager.cancel(threadId.toInt())
+            Bubbles.clearThread(context, notificationManager, threadId)
             return
         }
 

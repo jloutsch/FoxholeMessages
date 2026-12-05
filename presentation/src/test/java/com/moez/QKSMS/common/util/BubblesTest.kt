@@ -83,4 +83,39 @@ class BubblesTest {
         assertEquals(BubbleActivity::class.java.name, intent.component?.className)
         assertEquals(42L, intent.getLongExtra("threadId", 0))
     }
+
+    private val manager = context.getSystemService(NotificationManager::class.java)
+
+    private fun post(id: Int, bubble: Boolean) {
+        val builder = androidx.core.app.NotificationCompat.Builder(context, "c").setSmallIcon(R.mipmap.ic_launcher)
+        if (bubble) builder.setBubbleMetadata(Bubbles.metadata(context, 42L))
+        val n = builder.build()
+        // Android sets this flag when it shows the notification as a bubble
+        if (bubble) n.flags = n.flags or Notification.FLAG_BUBBLE
+        manager.notify(id, n)
+    }
+
+    private fun shown(id: Int) = manager.activeNotifications.firstOrNull { it.id == id }?.notification
+
+    // Opening a bubble marks the thread read; cancelling its notification then would close the bubble
+    @Test fun clearingAThreadKeepsItsOpenBubbleButHidesTheNotification() {
+        post(42, bubble = true)
+        Bubbles.clearThread(context, manager, 42L)
+        val kept = shown(42)
+        assertTrue("the bubble's notification must stay", kept != null)
+        assertTrue(kept!!.bubbleMetadata!!.isNotificationSuppressed)
+    }
+
+    @Test fun clearingAThreadCancelsAPlainNotification() {
+        post(42, bubble = false)
+        Bubbles.clearThread(context, manager, 42L)
+        assertNull(shown(42))
+    }
+
+    @Test fun clearingAThreadCancelsItsFailedSendNotificationEvenWithABubble() {
+        post(42, bubble = true)
+        post(42 + 100000, bubble = false)
+        Bubbles.clearThread(context, manager, 42L)
+        assertNull(shown(42 + 100000))
+    }
 }

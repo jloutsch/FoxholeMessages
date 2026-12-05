@@ -107,7 +107,8 @@ import java.util.Locale
 import javax.inject.Inject
 import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
-
+import androidx.emoji2.text.EmojiCompat
+import dev.octoshrimpy.quik.feature.extensions.redrawWhenEmojiLoads
 
 open class ComposeActivity : QkThemedActivity(), ComposeView {
 
@@ -179,6 +180,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override val recordAudioRecord = events<MicInputCloudView.ViewState>()
 
     private var seekBarUpdater: Job? = null
+    private var emojiRedraw: EmojiCompat.InitCallback? = null
 
     private val viewModel by lazy { ViewModelProvider(this, viewModelFactory)[ComposeViewModel::class.java] }
 
@@ -258,6 +260,8 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             binding.messageList.setHasFixedSize(true)
             messageAdapter.openedAt = SystemClock.elapsedRealtime()
             binding.messageList.adapter = messageAdapter
+            // Opened straight into the thread at app start, emoji-only messages draw at normal size
+            emojiRedraw = redrawWhenEmojiLoads { messageAdapter.notifyDataSetChanged() }
 
             // Pinch-to-zoom: only active while the Settings toggle is on, so normal scrolling
             // and clicks are unaffected the rest of the time
@@ -524,6 +528,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
     override fun onDestroy() {
         super.onDestroy()
+        emojiRedraw?.let { EmojiCompat.get().unregisterInitCallback(it) }
 
         // stop any playing audio
         QkMediaPlayer.reset()
@@ -535,16 +540,21 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
 
     /**
-     * Back and Up end here, and so does a deleted or unloadable thread (hasError). A bubble overrides
-     * this to collapse instead of finishing, which would dismiss it.
+     * Back and Up end here. A bubble overrides this to collapse instead of finishing, which would
+     * dismiss it.
      */
     override fun close() {
         finish()
     }
 
+    /** A deleted or unloadable thread (hasError), or a new message whose contact picker was cancelled. */
+    protected open fun threadGone() {
+        finish()
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
-            close()
+            threadGone()
             return
         }
 

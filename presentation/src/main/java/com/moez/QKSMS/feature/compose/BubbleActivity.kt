@@ -1,6 +1,7 @@
 package dev.octoshrimpy.quik.feature.compose
 
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 
 /**
  * The compose screen shown inside a conversation bubble (#165). A separate activity because Android
@@ -17,5 +18,14 @@ class BubbleActivity : ComposeActivity() {
     override fun close() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) moveTaskToBack(true)
         else passBackToSystem()
+    }
+
+    /**
+     * Folding would leave a bubble that folds again each time it's opened (#187). Cancelling its
+     * notification removes the bubble; the notification id is the thread id (Bubbles.metadata).
+     */
+    override fun threadGone() {
+        NotificationManagerCompat.from(this).cancel(intent.getLongExtra("threadId", 0L).toInt())
+        finish()
     }
 }

@@ -1597,11 +1597,14 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   `ComposeActivity` that would open every notification, shortcut and share in a new window
   (`BubbleActivityTest`).
 - **Reading in the bubble must not cancel its notification** (Android removes the bubble):
-  `update()` keeps a notification shown as a bubble and re-posts it silently with the notification
-  hidden (`Bubbles.keepNotification`, `quietBubble`). Reading the thread in the main window, or
+  with nothing unread, `update()` calls `Bubbles.clearThread`, which keeps a notification shown as
+  a bubble and re-posts it silently with the notification hidden (`quietBubble`; tested with
+  Robolectric's notification manager in `BubblesTest`). Reading the thread in the main window, or
   Mark read in the shade with the app in the background, clears the shade and keeps the bubble.
   Deleting the thread cancels its notification outright, which removes the bubble
-  (`DeleteConversations`, found in QA of PR #185).
+  (`DeleteConversations`, found in QA of PR #185). A bubble opened on a thread that's gone anyway
+  (`hasError`) cancels its own notification and finishes (`BubbleActivity.threadGone`, #187);
+  folding would fold it again on every open.
 - **Back folds the bubble** (`BubbleActivity.close()`): `moveTaskToBack` on Android 13+, but stock
   Android 11 and 12 ignore that for a bubble's task and fold it only when Back reaches the system
   at the task's root, so there the bubble passes Back on (`QkActivity.passBackToSystem`). Back calls
@@ -1609,7 +1612,11 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   left a folded bubble blank after Android rebuilt the screen (a Font size change, #182).
 - **Picking a photo can restart the app** straight into the bubble (Android frees memory while the
   picker is open). That drew messages before emoji data loaded and crashed in `isEmojiOnly`;
-  it now treats "not loaded" as "not emoji-only" (#181).
+  it now treats "not loaded" as "not emoji-only" (#181), and the thread redraws once loading
+  finishes so emoji-only messages get their large size (`redrawWhenEmojiLoads`, #187).
+- **Android 11 can't tell "Selected" from "None"** (only `areBubblesAllowed()` exists), so there
+  someone who chose Selected is sent to Android's bubble screen each time they turn Bubbles on.
+  Accepted; Android 12+ is exact.
 - **Android controls** the bubble's position, its unread dot (no count), and the preview text next
   to it (follows the phone's font size). No app API for any of them (#183).
 - Checked on the S23+ (One UI, Android 17): bubble from a new text, opens on the right thread,
