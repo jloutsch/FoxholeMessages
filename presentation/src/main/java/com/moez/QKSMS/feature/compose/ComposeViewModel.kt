@@ -20,6 +20,7 @@
 
 package dev.octoshrimpy.quik.feature.compose
 
+import dev.octoshrimpy.quik.common.util.LocationShare
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -966,6 +967,21 @@ class ComposeViewModel @Inject constructor(
         view.attachContactIntent.collectIn(view.bindScope) {
             newState { copy(attaching = false) }
             view.requestContact()
+        }
+
+        // Share your location as a maps link in the message box (#172); permission is asked for only now
+        suspend fun shareLocation() {
+            context.makeToast(R.string.compose_location_finding)
+            val location = LocationShare.current(context)
+            if (location == null) context.makeToast(R.string.compose_location_unavailable, Toast.LENGTH_LONG)
+            else view.appendToMessage(LocationShare.mapsLink(location.latitude, location.longitude))
+        }
+        view.attachLocationIntent.collectIn(view.bindScope) {
+            newState { copy(attaching = false) }
+            if (LocationShare.hasPermission(context)) shareLocation() else view.requestLocationPermission()
+        }
+        view.locationPermissionIntent.collectIn(view.bindScope) { granted ->
+            if (granted) shareLocation() else context.makeToast(R.string.compose_location_denied, Toast.LENGTH_LONG)
         }
 
         // Contact was selected for attachment

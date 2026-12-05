@@ -20,6 +20,7 @@
 
 package dev.octoshrimpy.quik.feature.compose
 
+import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
@@ -146,6 +147,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override val attachAnyFileIntent: Flow<Unit> by lazy { merge(binding.attachAFileIcon.clicks(), binding.attachAFileLabel.clicks()) }
     override val scheduleIntent: Flow<Unit> by lazy { merge(binding.schedule.clicks(), binding.scheduleLabel.clicks()) }
     override val attachContactIntent: Flow<Unit> by lazy { merge(binding.contact.clicks(), binding.contactLabel.clicks()) }
+    override val attachLocationIntent: Flow<Unit> by lazy { merge(binding.location.clicks(), binding.locationLabel.clicks()) }
+    override val locationPermissionIntent = events<Boolean>()
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        locationPermissionIntent.tryEmit(results.values.any { it })
+    }
     override val attachAnyFileSelectedIntent = events<Uri>()
     override val contactSelectedIntent = events<Uri>()
     override val inputContentIntent by lazy { binding.message.inputContentSelected }
@@ -295,11 +301,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
                     // entire attach menu
                     listOf(
-                        binding.attach, binding.contact, binding.schedule, binding.attachAFileIcon,
+                        binding.attach, binding.location, binding.contact, binding.schedule, binding.attachAFileIcon,
                         binding.attachAnAudioMessageIcon, binding.gallery, binding.camera
                     ).forEach { icon -> icon.setBackgroundTint(it.container); icon.setTint(it.onContainer) }
                     listOf(
-                        binding.contactLabel, binding.scheduleLabel, binding.attachAFileLabel,
+                        binding.locationLabel, binding.contactLabel, binding.scheduleLabel, binding.attachAFileLabel,
                         binding.attachAnAudioMessageLabel, binding.galleryLabel, binding.cameraLabel
                     ).forEach { label -> label.setBackgroundTint(it.container); label.setTextColor(it.onContainer) }
 
@@ -792,6 +798,16 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
         // On some devices, the keyboard can cover the date picker
         binding.message.hideKeyboard()
+    }
+
+    override fun requestLocationPermission() {
+        locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    override fun appendToMessage(text: String) {
+        val current = binding.message.text?.toString().orEmpty()
+        binding.message.append(if (current.isBlank() || current.endsWith(" ") || current.endsWith("\n")) text else " $text")
+        binding.message.setSelection(binding.message.text?.length ?: 0)
     }
 
     override fun requestContact() {

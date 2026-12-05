@@ -60,6 +60,9 @@ interface ComposeView : QkView<ComposeState> {
     val scheduleIntent: Flow<Unit>
     val scheduleAction: Flow<Boolean>
     val attachContactIntent: Flow<Unit>
+    val attachLocationIntent: Flow<Unit>
+    /** The answer to [requestLocationPermission]: true if any location access was given */
+    val locationPermissionIntent: Flow<Boolean>
     val attachAnyFileSelectedIntent: Flow<Uri>
     val contactSelectedIntent: Flow<Uri>
     val inputContentIntent: Flow<InputContentInfoCompat>
@@ -105,6 +108,9 @@ interface ComposeView : QkView<ComposeState> {
     fun requestGallery(mimeType: String)
     fun requestDatePicker()
     fun requestContact()
+    fun requestLocationPermission()
+    /** Adds [text] to the end of the message being typed */
+    fun appendToMessage(text: String)
     fun setDraft(draft: String)
     fun scrollToMessage(id: Long)
     fun showDeleteDialog( messages: List<Long>)
