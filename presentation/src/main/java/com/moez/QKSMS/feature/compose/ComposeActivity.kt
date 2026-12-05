@@ -547,6 +547,9 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         finish()
     }
 
+    /** False inside a bubble, which can't open itself as one (#184). */
+    protected open val offersBubbleButton = true
+
     /** A deleted or unloadable thread (hasError), or a new message whose contact picker was cancelled. */
     protected open fun threadGone() {
         finish()
@@ -600,6 +603,8 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
                 && state.query.isEmpty() && state.hasScheduledMessages
         binding.toolbar.menu.findItem(R.id.select_all)?.isVisible = !state.editingMode && (messageAdapter.itemCount > 1) && state.selectedMessages != 0
         binding.toolbar.menu.findItem(R.id.add)?.isVisible = state.editingMode
+        binding.toolbar.menu.findItem(R.id.bubble)?.isVisible = state.bubbleButton && offersBubbleButton
+                && !state.editingMode && state.selectedMessages == 0 && state.query.isEmpty()
         binding.toolbar.menu.findItem(R.id.call)?.isVisible = !state.editingMode && state.selectedMessages == 0
                 && state.query.isEmpty()
         binding.toolbar.menu.findItem(R.id.info)?.isVisible = !state.editingMode && state.selectedMessages == 0

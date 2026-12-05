@@ -51,6 +51,8 @@ data class ComposeState(
     val subscription: SubscriptionInfoCompat? = null,
     val canSend: Boolean = false,
     val hasScheduledMessages: Boolean = false,
+    // Bubbles is on and Android can show them: the thread offers "Show as bubble" (#184)
+    val bubbleButton: Boolean = false,
     val validRecipientNumbers: Int = 1,
     val recipientCount: Int = 1,
     val audioMsgRecording: Boolean = false,

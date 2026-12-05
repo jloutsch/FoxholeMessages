@@ -1627,6 +1627,12 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   Accepted; Android 12+ is exact.
 - **Android controls** the bubble's position, its unread dot (no count), and the preview text next
   to it (follows the phone's font size). No app API for any of them (#183).
+- **Show as bubble** (#184): the bubble icon left of Call in a thread's top bar (Android 11+, Bubbles
+  on, not inside a bubble) posts the thread's notification hidden and auto-expanded
+  (`NotificationManager.showBubble`), then closes the thread. Android drops it without a word when
+  its setting is "Selected" and the conversation isn't, so `Bubbles.postAndConfirm` waits up to a
+  second for `FLAG_BUBBLE`, removes the hidden notification otherwise, and the app opens Android's
+  bubble screen. Checked on the Android 16 emulator (`fox_api36`) with All, Selected and None.
 - Checked on the S23+ (One UI, Android 17): bubble from a new text, opens on the right thread,
   stays while reading, reply and picture sent from it, Back folds and reopens, dot on a new text,
   reading in the main window clears the shade but keeps the bubble, Font size change after Back

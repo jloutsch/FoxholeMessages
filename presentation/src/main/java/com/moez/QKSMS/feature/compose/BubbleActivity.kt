@@ -10,6 +10,8 @@ import androidx.core.app.NotificationManagerCompat
  */
 class BubbleActivity : ComposeActivity() {
 
+    override val offersBubbleButton = false
+
     /**
      * Finishing the task would dismiss the bubble. Android 13+ (checked on One UI, Android 17) folds
      * it when the task is moved back; stock Android 11 and 12 ignore that and fold it only when Back

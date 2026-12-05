@@ -72,6 +72,7 @@ import com.moez.QKSMS.manager.MediaRecorderManager.AUDIO_FILE_SUFFIX
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.Navigator
+import dev.octoshrimpy.quik.common.util.Bubbles
 import dev.octoshrimpy.quik.common.util.ClipboardUtils
 import dev.octoshrimpy.quik.common.util.MessageDetailsFormatter
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
@@ -109,6 +110,7 @@ import dev.octoshrimpy.quik.util.activeSubscriptions
 import dev.octoshrimpy.quik.util.FileUtils
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
+import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.extensions.getResourceBytes
 import dev.octoshrimpy.quik.util.Constants.Companion.DELAY_CANCELLED_CACHED_ATTACHMENTS_FILE_PREFIX
 import dev.octoshrimpy.quik.util.Constants.Companion.SAVED_MESSAGE_TEXT_DIR
@@ -145,6 +147,7 @@ class ComposeViewModel @Inject constructor(
     private val messageRepo: MessageRepository,
     private val scheduledMessageRepo: ScheduledMessageRepository,
     private val navigator: Navigator,
+    private val notificationManager: NotificationManager,
     private val externalNavigator: ExternalNavigator,
     private val permissionManager: PermissionManager,
     private val phoneNumberUtils: PhoneNumberUtils,
@@ -334,6 +337,10 @@ class ComposeViewModel @Inject constructor(
                 newState { copy(hasScheduledMessages = hasAny) }
             }
 
+        prefs.bubbles.asFlow().collectIn(viewModelScope) { on ->
+            newState { copy(bubbleButton = Bubbles.offerButton(bubblesOn = on)) }
+        }
+
         // actions
         if (mode == "scheduling")
             newState { copy(scheduling = true) }
@@ -419,6 +426,22 @@ class ComposeViewModel @Inject constructor(
             val address = state.value.messages?.second?.lastOrNull { !it.isMe() }?.address // most recent non-me msg address
                 ?: conversation.recipients.firstOrNull()?.address  // first recipient in convo
             address?.let(externalNavigator::makePhoneCall)
+        }
+
+        // Open the thread as a bubble and go back to what was under it (#184). Android shows a bubble
+        // only if its own setting for the app allows this conversation; otherwise open that setting.
+        view.optionsItemIntent.filter { it == R.id.bubble }.collectIn(view.bindScope) {
+            val conversation = latestConversation ?: return@collectIn
+            val refused = when {
+                Bubbles.blockedByAndroid(context) -> R.string.settings_bubbles_android_needed
+                withContext(Dispatchers.IO) { notificationManager.showBubble(conversation.id) } -> null
+                else -> R.string.compose_bubble_refused // "Selected", and not this conversation
+            }
+            if (refused == null) view.close()
+            else {
+                context.makeToast(refused, Toast.LENGTH_LONG)
+                externalNavigator.showBubbleSettings()
+            }
         }
 
         // Open the conversation settings if info button is clicked

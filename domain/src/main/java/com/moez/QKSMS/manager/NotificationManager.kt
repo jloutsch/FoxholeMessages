@@ -29,6 +29,9 @@ interface NotificationManager {
 
     fun notifyFailed(msgId: Long)
 
+    /** Opens the thread as a bubble (#184). Blocks briefly; false when Android won't show it as one. */
+    fun showBubble(threadId: Long): Boolean
+
     fun createNotificationChannel(threadId: Long = 0L)
 
     fun buildNotificationChannelId(threadId: Long): String
