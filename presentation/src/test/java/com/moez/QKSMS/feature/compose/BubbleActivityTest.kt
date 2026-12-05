@@ -47,12 +47,27 @@ class BubbleActivityTest {
         val compose = File("src/main/java/com/moez/QKSMS/feature/compose/ComposeActivity.kt").readText()
         val render = compose.substringAfter("override fun render(state: ComposeState)")
         val block = render.substringAfter("if (state.hasError) {").substringBefore("}")
-        assertTrue("render must call close() on hasError", block.contains("close()"))
-        assertFalse("render must not finish() on hasError", block.contains("finish()"))
+        assertTrue("render must call threadGone() on hasError", block.contains("threadGone()"))
+        assertFalse("render must not finish() directly on hasError", block.contains("finish()"))
         assertTrue(compose.contains("override fun close() {\n        finish()"))
+        assertTrue(compose.contains("protected open fun threadGone() {\n        finish()"))
         val bubble = File("src/main/java/com/moez/QKSMS/feature/compose/BubbleActivity.kt").readText()
         assertTrue(bubble.contains("override fun close()"))
         assertTrue(bubble.contains("moveTaskToBack(true)"))
+    }
+
+    /**
+     * A bubble whose thread is gone used to fold, and the leftover error folded it again on every open
+     * until it was dragged away (#187). It removes itself instead: cancelling a bubble's notification
+     * removes the bubble.
+     */
+    @Test
+    fun bubbleForAThreadThatIsGoneRemovesItself() {
+        val bubble = File("src/main/java/com/moez/QKSMS/feature/compose/BubbleActivity.kt").readText()
+        val gone = bubble.substringAfter("override fun threadGone()").substringBefore("\n    }\n")
+        assertTrue(gone.contains("NotificationManagerCompat.from(this).cancel(intent.getLongExtra(\"threadId\", 0L).toInt())"))
+        assertTrue(gone.contains("finish()"))
+        assertFalse("must not fold", gone.contains("close()") || gone.contains("moveTaskToBack"))
     }
 
     /**

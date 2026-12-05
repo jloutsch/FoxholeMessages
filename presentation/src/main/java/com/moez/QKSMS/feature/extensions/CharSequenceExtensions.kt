@@ -5,6 +5,20 @@ import androidx.emoji2.text.EmojiCompat
 import androidx.emoji2.text.EmojiCompat.REPLACE_STRATEGY_ALL
 import androidx.emoji2.text.EmojiSpan
 
+/**
+ * While emoji data loads, [isEmojiOnly] says no, so a thread drawn then shows emoji-only messages at
+ * normal size. Runs [redraw] once loading succeeds. Returns the callback to unregister, or null when
+ * the data is already loaded and nothing needs redrawing.
+ */
+fun redrawWhenEmojiLoads(redraw: () -> Unit): EmojiCompat.InitCallback? {
+    val emojiCompat = EmojiCompat.get()
+    if (emojiCompat.loadState == EmojiCompat.LOAD_STATE_SUCCEEDED) return null
+    val callback = object : EmojiCompat.InitCallback() {
+        override fun onInitialized() = redraw()
+    }
+    emojiCompat.registerInitCallback(callback)
+    return callback
+}
 
 fun CharSequence.isEmojiOnly(considerWhitespace: Boolean = false): Boolean {
     val cs =
