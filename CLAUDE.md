@@ -1710,16 +1710,19 @@ unchanged. Design and plan: `docs/superpowers/`.
   split returns when unfolded.
 - **Accepted behaviour:**
   - A notification tap opens the conversation full width over the inbox, because the notification's
-    `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Cannot be changed in
-    the launch intent without changing phones, so it stays.
-  - The recipient picker (New message, launcher shortcut) fills the window, then returns to the split.
-  - The launcher shortcut's compose screen stacks on the placeholder.
-  - The "Starred" tab label is cut off at 40% width.
-- **Checked on `fox_fold36` (unfolded):** placeholder, open, replace, Back; + button; Settings (and its
-  Notifications screen) full window; search and Starred taps; fold and unfold with a draft, and rotation with
+    `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
+    Tested, not adopted: starting `MainActivity` with `screen=compose` and a `threadId` splits when the
+    app is already open, but on a cold start the conversation still opens full width (`ShownInbox.current`
+    is null until Main resumes, so `Navigator` launches from the application context).
+  - The recipient picker (New message, widget "+") fills the window, then returns to the split.
+  - A conversation shortcut or widget row opens on the right pane. With a conversation already open, the
+    shortcut stacks a second one over it (the first stays underneath).
+  - The "Starred" tab label is cut off until the tab strip is scrolled; the strip scrolls, so nothing is lost.
+- **Checked on `fox_fold36` (unfolded):** placeholder, open, replace, Back; + button; Settings, Details, Trash and
+  Scheduled full window; search and Starred taps; fold and unfold with a draft, and rotation with
   a draft; Show as bubble from the right pane (bubble works, right pane returns to the placeholder).
-  Phone width on `fox_api36`: open a conversation, Back, Settings, same as before. Not checked visually: Details, Trash,
-  Scheduled, the photo viewer and the widget (they fill the window by the same rule as Settings).
+  Phone width on `fox_api36`: open a conversation, Back, Settings, same as before. Not checked: the photo viewer (no picture message
+  on the emulator).
 - **Testing:** `fox_fold36`, `adb emu fold` / `adb emu unfold` (or the emulator toolbar). The fold emulator has
   two displays: use `screencap -d <display id>`, and the unfolded one is `4619827259835644672`.
   `dumpsys activity containers` shows the split bounds.
