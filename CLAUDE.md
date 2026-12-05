@@ -1690,9 +1690,11 @@ unchanged. Design and plan: `docs/superpowers/`.
 
 - **The rules live in `TwoPane`** (`feature/twopane/`): a pair rule (inbox + conversation), a placeholder
   rule (`SplitPlaceholderActivity`, "Pick a conversation", shown on the right while nothing is open) and
-  an always-expand rule for `BubbleActivity` and the QRF Reply popup. Split and width limits are the
-  library defaults. Every other activity (Settings, Details, Trash, Scheduled, photo viewer) fills the
-  window by itself, because only the pair and placeholder rules split.
+  an always-expand rule for every other activity in the manifest (Settings, Details, Trash, Scheduled,
+  photo viewer, ...), so a new activity fills the window without being listed. The inbox, conversation,
+  placeholder, `BubbleActivity` and the QRF Reply popup are in no expand rule: Bubble and QRF open in
+  their own windows (a bubble, an overlay), which the library doesn't split. Split and width limits are
+  the library defaults.
 - **The manifest property `PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED` is required.** Without it the
   library refuses every rule (`ERROR_SPLIT_PROPERTY_NOT_DECLARED`) and nothing splits, with no error
   shown. `TwoPaneRulesTest` checks the manifest.
@@ -1701,9 +1703,10 @@ unchanged. Design and plan: `docs/superpowers/`.
   activity from `ShownInbox.current` (the resumed `MainActivity`) when there is one. Starting from the
   application context or from the conversation itself stacks a second conversation instead.
 - **Back goes to the top-resumed activity**, which in a split is the conversation or the placeholder,
-  whichever side was touched last. They hand Back to the inbox first when it has something to close
-  (drawer, search, selection, Archived): `MainActivity.consumeBackForSplit`. Otherwise Back closes the
-  conversation and leaves the placeholder.
+  whichever side was touched last. From the conversation the order is: its own message selection or
+  search bar, then the inbox's open drawer or selection (`MainActivity.consumeBackForSplit`), then the
+  conversation closes and the inbox stays as it was (a search or Archived page stays showing). From the
+  placeholder (nothing open) Back also leaves the inbox's Search and Archived pages, as it does on a phone.
 - **A deleted conversation closes its pane** (`ComposeState.threadEmptied`). Deleting trashes the
   messages and keeps the row, so the thread never arrives as null.
 - **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the

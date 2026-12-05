@@ -186,8 +186,8 @@ class MainActivity : QkThemedActivity(), MainView {
      * touched last. The conversation asks here first, so Back closes the drawer, the search or a
      * selection on the left before it closes the conversation (#166). True if it did.
      */
-    fun consumeBackForSplit(): Boolean {
-        if (!viewModel.backHasWorkHere()) return false
+    fun consumeBackForSplit(includePages: Boolean = false): Boolean {
+        if (!viewModel.backHasWorkHere(includePages)) return false
         backPressedEvents.tryEmit(NavItem.BACK)
         return true
     }

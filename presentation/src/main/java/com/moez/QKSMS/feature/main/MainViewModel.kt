@@ -222,12 +222,15 @@ class MainViewModel @Inject constructor(
         super.onCleared()
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class) // debounce, flatMapLatest: stable in practice
-    /** True while Back would close the drawer, the search, a selection or Archived, not leave the inbox. */
-    fun backHasWorkHere(): Boolean = with(state.value) {
-        drawerOpen || page is Searching || page is Archived || (page is Inbox && page.selected > 0)
+    /**
+     * True while Back would close the open drawer or clear an inbox selection. With [includePages] it also
+     * counts leaving Search or Archived, which only matters when no conversation is open beside the inbox.
+     */
+    fun backHasWorkHere(includePages: Boolean = false): Boolean = with(state.value) {
+        drawerOpen || (page is Inbox && page.selected > 0) || (includePages && (page is Searching || page is Archived))
     }
 
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class) // debounce, flatMapLatest: stable in practice
     override fun bindView(view: MainView) {
         super.bindView(view)
 

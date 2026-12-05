@@ -180,6 +180,8 @@ class ComposeViewModel @Inject constructor(
 
     private var bluetoothMicManager: BluetoothMicManager? = null
 
+    private var threadHadMessages = false
+
     init {
         // set shared subscription into state if set
         subscriptionManager.activeSubscriptionInfoList.firstOrNull {
@@ -352,9 +354,12 @@ class ComposeViewModel @Inject constructor(
             newState { copy(scheduling = true) }
     }
 
-    @SuppressLint("StringFormatInvalid")
-    private var threadHadMessages = false
+    /** True while Back would clear the message selection or close the thread's search bar, not close the thread. */
+    fun backHasWorkHere(): Boolean = with(state.value) {
+        selectedMessages > 0 || searching || query.isNotEmpty()
+    }
 
+    @SuppressLint("StringFormatInvalid")
     override fun bindView(view: ComposeView) {
         super.bindView(view)
 

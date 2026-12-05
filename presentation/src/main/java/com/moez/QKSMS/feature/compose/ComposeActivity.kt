@@ -254,7 +254,9 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         onBack {
             val inbox = ShownInbox.current as? MainActivity
             val splitWithInbox = inbox != null && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)
-            if (!(splitWithInbox && inbox?.consumeBackForSplit() == true)) backPressedIntent.tryEmit(Unit)
+            // The thread's own selection or search closes first, then the inbox's drawer or selection, then the thread
+            val inboxFirst = splitWithInbox && !viewModel.backHasWorkHere() && inbox?.consumeBackForSplit() == true
+            if (!inboxFirst) backPressedIntent.tryEmit(Unit)
         }
         showBackButton(true)
         viewModel.bindView(this)

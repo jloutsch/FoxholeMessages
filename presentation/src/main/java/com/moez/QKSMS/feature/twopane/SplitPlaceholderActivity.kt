@@ -18,7 +18,7 @@ class SplitPlaceholderActivity : QkThemedActivity() {
         // search or selection first; otherwise leave the app as Back on the inbox would.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if ((ShownInbox.current as? MainActivity)?.consumeBackForSplit() == true) return
+                if ((ShownInbox.current as? MainActivity)?.consumeBackForSplit(includePages = true) == true) return
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
             }
