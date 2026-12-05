@@ -493,6 +493,40 @@ class NotificationManagerImpl @Inject constructor(
         }
     }
 
+    override fun showBubble(threadId: Long): Boolean {
+        if (!Bubbles.supported() || !permissions.hasNotifications()) return false
+        val conversation = conversationRepo.getConversation(threadId) ?: return false
+        // Android won't bubble a notification that has no shortcut
+        val shortcut = shortcutManager.getOrCreateShortcut(threadId) ?: return false
+
+        // The notification itself stays hidden, but Android bubbles only conversation notifications,
+        // which need a message. The conversation's name stands in, so no message text is copied.
+        val style = NotificationCompat.MessagingStyle(Person.Builder().setName("Me").build())
+        if (conversation.recipients.size >= 2) {
+            style.isGroupConversation = true
+            style.conversationTitle = conversation.getTitle()
+        }
+        val sender = Person.Builder().apply {
+            conversation.recipients.firstOrNull()?.let { fromRecipient(it, context, colors) } ?: setName(conversation.getTitle())
+        }.build()
+        style.addMessage(conversation.getTitle(), conversation.lastMessage?.date ?: System.currentTimeMillis(), sender)
+
+        val contentIntent = Intent(context, ComposeActivity::class.java).putExtra("threadId", threadId)
+        val contentPI = PendingIntent.getActivity(context, threadId.toInt(), contentIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val notification = NotificationCompat.Builder(context, getChannelIdForNotification(threadId))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setStyle(style)
+                .setContentIntent(contentPI)
+                .setShortcutInfo(shortcut)
+                .setSilent(true)
+                .setBubbleMetadata(Bubbles.metadata(context, threadId, open = true))
+                .build()
+        return Bubbles.postAndConfirm(notificationManager, threadId.toInt(), notification)
+    }
+
     override fun notifyFailed(msgId: Long) {
         val message = messageRepo.getMessage(msgId)
 

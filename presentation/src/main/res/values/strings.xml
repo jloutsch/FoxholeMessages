@@ -143,6 +143,8 @@
     <string name="compose_menu_show_status">Show status</string>
     <string name="compose_menu_delete">Delete</string>
     <string name="compose_menu_star">Star</string>
+    <string name="compose_menu_bubble">Show as bubble</string>
+    <string name="compose_bubble_refused">Android didn\'t show it as a bubble. Choose \"All\" for Foxhole Messages.</string>
     <string name="compose_menu_previous">Previous</string>
     <string name="compose_menu_next">Next</string>
     <string name="compose_menu_clear">Clear</string>

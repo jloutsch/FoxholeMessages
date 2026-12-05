@@ -112,6 +112,37 @@ class BubblesTest {
         assertNull(shown(42))
     }
 
+    // The thread's "Show as bubble" button (#184)
+    @Test fun buttonNeedsBubblesOnAndAndroid11() {
+        assertTrue(Bubbles.offerButton(sdk = 30, bubblesOn = true))
+        assertFalse(Bubbles.offerButton(sdk = 30, bubblesOn = false))
+        assertFalse(Bubbles.offerButton(sdk = 29, bubblesOn = true))
+    }
+
+    @Test fun openingMetadataExpandsTheBubbleWithoutANotification() {
+        val m = Bubbles.metadata(context, 42L, open = true)
+        assertTrue(m.autoExpandBubble)
+        assertTrue(m.isNotificationSuppressed)
+    }
+
+    private fun notification(bubbled: Boolean) =
+        androidx.core.app.NotificationCompat.Builder(context, "c").setSmallIcon(R.mipmap.ic_launcher).build()
+            .apply { if (bubbled) flags = flags or Notification.FLAG_BUBBLE }
+
+    @Test fun postingABubbleAndroidShowsKeepsIt() {
+        assertTrue(Bubbles.postAndConfirm(manager, 42, notification(bubbled = true)) {})
+        assertTrue(shown(42) != null)
+    }
+
+    // Android drops a bubble it won't show without a word ("Selected" and not this conversation), and
+    // the hidden notification would then sit in the shade
+    @Test fun postingABubbleAndroidRefusesRemovesItsNotification() {
+        var waits = 0
+        assertFalse(Bubbles.postAndConfirm(manager, 42, notification(bubbled = false)) { waits++ })
+        assertNull(shown(42))
+        assertTrue("gives Android time to decide", waits > 0)
+    }
+
     @Test fun clearingAThreadCancelsItsFailedSendNotificationEvenWithABubble() {
         post(42, bubble = true)
         post(42 + 100000, bubble = false)

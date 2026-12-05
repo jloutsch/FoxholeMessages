@@ -58,8 +58,32 @@ object Bubbles {
         manager.cancel(threadId.toInt())
     }
 
-    /** What Android needs to show a conversation's notification as a bubble. */
-    fun metadata(context: Context, threadId: Long): NotificationCompat.BubbleMetadata {
+    /** Whether a thread shows the "Show as bubble" button (#184). */
+    fun offerButton(sdk: Int = Build.VERSION.SDK_INT, bubblesOn: Boolean): Boolean = supported(sdk) && bubblesOn
+
+    /**
+     * Posts a notification meant to open as a bubble and waits for Android to show it as one. Android
+     * drops a bubble it won't show without a word (its setting is "Selected" and this conversation
+     * isn't), which would leave the hidden notification in the shade, so that one is removed.
+     */
+    fun postAndConfirm(
+        manager: NotificationManager, id: Int, notification: Notification, wait: (Long) -> Unit = Thread::sleep
+    ): Boolean {
+        manager.notify(id, notification)
+        repeat(10) {
+            val shown = manager.activeNotifications.firstOrNull { it.id == id } ?: return false
+            if (keepNotification(shown.notification.flags)) return true
+            wait(100)
+        }
+        manager.cancel(id)
+        return false
+    }
+
+    /**
+     * What Android needs to show a conversation's notification as a bubble. [open] is for the thread's
+     * "Show as bubble" button: the bubble opens at once, with no notification in the shade.
+     */
+    fun metadata(context: Context, threadId: Long, open: Boolean = false): NotificationCompat.BubbleMetadata {
         val intent = Intent(context, BubbleActivity::class.java).putExtra("threadId", threadId)
         // A bubble's intent must be mutable; it is explicit, so Android 14's implicit-intent rule doesn't apply.
         val pending = PendingIntent.getActivity(
@@ -68,8 +92,8 @@ object Bubbles {
         // Android 11+ draws the conversation shortcut's avatar instead of this icon.
         return NotificationCompat.BubbleMetadata.Builder(pending, IconCompat.createWithResource(context, R.mipmap.ic_launcher))
             .setDesiredHeight(600)
-            .setAutoExpandBubble(false)
-            .setSuppressNotification(false)
+            .setAutoExpandBubble(open)
+            .setSuppressNotification(open)
             .build()
     }
 
