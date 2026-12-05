@@ -103,6 +103,7 @@
 
     <ImageView
         android:id="@+id/clear"
+        android:contentDescription="@string/button_clear"
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:background="?attr/selectableItemBackground"

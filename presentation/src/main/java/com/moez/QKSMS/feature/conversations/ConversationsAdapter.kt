@@ -18,6 +18,8 @@
  */
 package dev.octoshrimpy.quik.feature.conversations
 
+import dev.octoshrimpy.quik.common.util.AccessibilityText
+import androidx.core.view.ViewCompat
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -44,6 +46,9 @@ class ConversationsAdapter @Inject constructor(
     private val navigator: Navigator,
     private val phoneNumberUtils: PhoneNumberUtils
 ) : QkListAdapter<Conversation, QkBindingViewHolder<ConversationListItemBinding>>(itemId = { it.id }) {
+
+    /** Set for the inbox tabs, whose rows can be swiped; offers those actions to TalkBack too (#171). */
+    var touchCallback: ConversationItemTouchCallback? = null
 
     var hasScheduledConversation: Set<Long> = emptySet()
         set(value) {
@@ -144,6 +149,15 @@ class ConversationsAdapter @Inject constructor(
         if (conversation.unread) {
             binding.unread.text = conversation.unreadCount.toString()
         }
+
+        // TalkBack: unread, pinned and scheduled show only as bold text and icons (#171)
+        ViewCompat.setStateDescription(holder.itemView, AccessibilityText.conversationState(
+            context,
+            unreadCount = if (conversation.unread) conversation.unreadCount.toInt() else 0,
+            pinned = conversation.pinned,
+            scheduled = conversation.id in hasScheduledConversation
+        ))
+        touchCallback?.offerSwipesToAccessibility(holder.itemView) { getItem(holder.bindingAdapterPosition)?.id }
     }
 
     override fun getItemId(position: Int): Long {

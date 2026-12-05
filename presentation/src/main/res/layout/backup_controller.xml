@@ -46,6 +46,7 @@
 
                 <ImageView
                     android:id="@+id/progressIcon"
+                    android:importantForAccessibility="no"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_marginStart="16dp"
@@ -83,6 +84,7 @@
 
                 <ImageView
                     android:id="@+id/progressCancel"
+                    android:contentDescription="@string/button_cancel"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="?android:attr/selectableItemBackground"
@@ -164,6 +166,7 @@
 
         <ImageView
             android:id="@+id/fabIcon"
+            android:importantForAccessibility="no"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="12dp"

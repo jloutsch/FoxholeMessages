@@ -1648,6 +1648,22 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   Back and Up fold it and reopen on the same thread. Real phones can't fake an incoming text, so an
   emulator is the way to test bubbles without a SIM. Not checked: stock Android 13–16.
 
+### TalkBack (#171, checked on the Android 16 emulator 2026-12-05)
+
+- **Every image needs a label or `importantForAccessibility="no"`.** Lint's `ContentDescription` is an
+  error since #171 (the 61 old findings were fixed, not baselined). Lint can't see custom views like
+  `QkImageView`, so check those by hand.
+- **Messages** read "Alex, 12:43 PM: text" or "You, 1:12 PM, not sent: text" (`AccessibilityText.message`,
+  set on the text's node by `MessagesAdapter`, so links stay reachable). Time and avatar are hidden; a
+  message with no text is read from its row.
+- **Inbox rows** say unread count, pinned and scheduled (`AccessibilityText.conversationState`) and offer
+  the swipe actions from Settings in TalkBack's actions menu (`ConversationItemTouchCallback.offerSwipesToAccessibility`),
+  read from the settings each time TalkBack asks, one action id per swipe action.
+- **Settings rows with a switch** are one stop that reads as a switch with its state (`PreferenceView`).
+- **Checking it:** `uiautomator dump --compressed` shows what TalkBack can reach. TalkBack itself can't be
+  driven from adb (injected taps bypass it), but on a rooted emulator image setting `pref_log_level` to 2 in
+  TalkBack's preferences logs every announcement as `ttsOutput=`.
+
 ### Startup profile (#170, measured on the S23+ 2026-12-04)
 
 A baseline profile tells Android which code to compile ahead of time. It is

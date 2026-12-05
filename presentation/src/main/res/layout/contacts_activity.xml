@@ -98,6 +98,7 @@
 
             <ImageView
                 android:id="@+id/cancel"
+                android:contentDescription="@string/button_clear"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="center_vertical|end"

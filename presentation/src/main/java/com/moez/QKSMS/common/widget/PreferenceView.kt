@@ -18,6 +18,9 @@
  */
 package dev.octoshrimpy.quik.common.widget
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.AccessibilityDelegateCompat
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
@@ -99,6 +102,21 @@ class PreferenceView @JvmOverloads constructor(
             }
 
             recycle()
+        }
+
+        // A switch was its own TalkBack stop that said only "Off, switch", and the row didn't say
+        // whether it was on. The row is the one stop now and reads as the switch (#171).
+        checkbox?.let { switch ->
+            switch.isFocusable = false
+            switch.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.Switch::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = switch.isChecked
+                }
+            })
         }
     }
 

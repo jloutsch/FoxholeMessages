@@ -60,6 +60,7 @@
 
     <ImageView
         android:id="@+id/swatch"
+        android:importantForAccessibility="no"
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:background="@drawable/circle"
@@ -86,6 +87,7 @@
 
         <ImageView
             android:id="@+id/hueTrack"
+            android:importantForAccessibility="no"
             android:layout_width="match_parent"
             android:layout_height="2dp"
             android:layout_gravity="center_vertical"

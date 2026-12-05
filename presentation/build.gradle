@@ -97,6 +97,8 @@ android {
         baseline = file("lint-baseline.xml")
         // Translations lag the English strings on purpose, so a new string isn't an error.
         disable 'MissingTranslation'
+        // An image TalkBack can reach needs a label, or importantForAccessibility="no" if it's decoration (#171)
+        error 'ContentDescription'
     }
     namespace 'dev.octoshrimpy.quik'
     // MaterialThemeTest reads the real themes
