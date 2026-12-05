@@ -41,6 +41,23 @@ object Bubbles {
     fun keepNotification(activeFlags: Int?): Boolean =
         activeFlags != null && activeFlags and Notification.FLAG_BUBBLE != 0
 
+    /**
+     * Takes a thread's notifications out of the shade once nothing is unread. Opening a bubble marks the
+     * thread read, and cancelling its notification would close the bubble, so a notification shown as a
+     * bubble is re-posted silently with the notification hidden instead.
+     */
+    fun clearThread(context: Context, manager: NotificationManager, threadId: Long) {
+        manager.cancel(threadId.toInt() + 100000) // its failed-send notification
+
+        val shown = manager.activeNotifications.firstOrNull { it.id == threadId.toInt() }
+        if (shown != null && keepNotification(shown.notification.flags)) {
+            quietBubble(context, shown.notification)?.let { manager.notify(shown.tag, shown.id, it) }
+            return
+        }
+
+        manager.cancel(threadId.toInt())
+    }
+
     /** What Android needs to show a conversation's notification as a bubble. */
     fun metadata(context: Context, threadId: Long): NotificationCompat.BubbleMetadata {
         val intent = Intent(context, BubbleActivity::class.java).putExtra("threadId", threadId)
