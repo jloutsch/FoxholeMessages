@@ -1664,6 +1664,24 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   driven from adb (injected taps bypass it), but on a rooted emulator image setting `pref_log_level` to 2 in
   TalkBack's preferences logs every announcement as `ttsOutput=`.
 
+### Share location (#172, checked on the Android 16 emulator 2026-12-05)
+
+Attach menu → **Location** puts a maps link (`https://maps.google.com/?q=lat,lng`, `LocationShare.mapsLink`,
+always decimal points) into the message box; nothing is sent until Send. No street address and no map in
+the app (no `INTERNET` permission).
+
+- **Permission is asked only when Location is tapped** (`ACCESS_FINE`/`COARSE_LOCATION`); one fix, no
+  background location. The `uses-feature` location entries are `required="false"` so Play doesn't hide the
+  app from phones without GPS.
+- **Android's own location service, not Play services** (`LocationShare.current`), so the F-Droid build
+  works the same. Source order: fused, network, GPS (GPS only with precise location). A fix Android already
+  has is used if under 2 minutes old; otherwise it waits up to 30 seconds.
+- **Android 12+ asks for high accuracy when precise location is allowed.** The default "balanced" request
+  never turns GPS on, so with no Wi-Fi/network location (and on an emulator) no fix ever came.
+- **Emulator:** `adb emu geo fix <lng> <lat>` while the request is waiting (repeat it a few times).
+- **Before any Play upload:** location permissions change the Data Safety answers (location is shared only
+  with the chosen recipient, by the user's action). Update the form first.
+
 ### Startup profile (#170, measured on the S23+ 2026-12-04)
 
 A baseline profile tells Android which code to compile ahead of time. It is

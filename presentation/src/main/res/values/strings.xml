@@ -666,6 +666,12 @@
 
     <string name="messages_text_share_file_error">Oops! Something went wrong while sharing</string>
 
+    <!-- Share your location (#172) -->
+    <string name="compose_location_cd">Location</string>
+    <string name="compose_location_finding">Finding your location…</string>
+    <string name="compose_location_unavailable">Couldn\'t find your location. Check that location is turned on.</string>
+    <string name="compose_location_denied">Foxhole Messages needs location permission to share your location</string>
+
     <!-- Read by TalkBack (#171) -->
     <string name="a11y_message_you">You</string>
     <string name="a11y_message_failed">not sent</string>
