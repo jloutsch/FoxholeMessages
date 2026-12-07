@@ -1,5 +1,22 @@
 [
   {
+    "versionCode": 2289,
+    "versionName": "2.13.0",
+    "added": [
+      "On tablets, foldables and in landscape, the inbox and a conversation show side by side",
+      "Share your location from the attach menu",
+      "Choose the app's language in Android's app settings (Android 13 and later)",
+      "A \"Show as bubble\" button at the top of a conversation"
+    ],
+    "improved": [
+      "The app works with TalkBack",
+      "Inbox tab names are translated"
+    ],
+    "fixed": [
+      "Reactions from iPhones set to Spanish show as emoji instead of text"
+    ]
+  },
+  {
     "versionCode": 2288,
     "versionName": "2.12.3",
     "added": [],

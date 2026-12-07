@@ -1,0 +1,7 @@
+What's new in 2.13.0:
+- Inbox and conversation side by side on tablets, foldables and in landscape.
+- Share your location from the attach menu.
+- Choose the app's language in Android's app settings (Android 13+); inbox tab names are translated.
+- "Show as bubble" button at the top of a conversation.
+- Works with TalkBack.
+- Spanish iPhone reactions show as emoji instead of text.
