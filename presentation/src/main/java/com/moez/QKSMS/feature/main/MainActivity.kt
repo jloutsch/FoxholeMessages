@@ -18,6 +18,9 @@
  */
 package dev.octoshrimpy.quik.feature.main
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.AccessibilityDelegateCompat
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
@@ -178,6 +181,17 @@ class MainActivity : QkThemedActivity(), MainView {
     private val changelogDialog by lazy { ChangelogDialog(this) }
     private val backPressedEvents = events<NavItem>()
 
+    /**
+     * Next to a conversation, Android sends Back to the conversation on the right whichever side was
+     * touched last. The conversation asks here first, so Back closes the drawer, the search or a
+     * selection on the left before it closes the conversation (#166). True if it did.
+     */
+    fun consumeBackForSplit(includePages: Boolean = false): Boolean {
+        if (!viewModel.backHasWorkHere(includePages)) return false
+        backPressedEvents.tryEmit(NavItem.BACK)
+        return true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AndroidInjection.inject(this)
         super.onCreate(savedInstanceState)
@@ -215,6 +229,16 @@ class MainActivity : QkThemedActivity(), MainView {
 
         // Don't allow clicks to pass through the drawer layout
         binding.drawer.root.setOnClickListener { }
+        // ...but it isn't a control: TalkBack stopped on it and read every row at once (#171). Hiding
+        // it doesn't stick (DrawerLayout resets that on every open), so it just stops being clickable.
+        ViewCompat.setAccessibilityDelegate(binding.drawer.root, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+                info.isClickable = false
+                info.isFocusable = false
+            }
+        })
 
         // Set the theme color tint to the recyclerView, progressbar, and FAB
         theme.collectIn(lifecycleScope) { theme ->

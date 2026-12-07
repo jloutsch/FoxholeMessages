@@ -20,6 +20,7 @@
 
 package dev.octoshrimpy.quik.feature.compose
 
+import dev.octoshrimpy.quik.common.util.LocationShare
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -72,6 +73,7 @@ import com.moez.QKSMS.manager.MediaRecorderManager.AUDIO_FILE_SUFFIX
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.Navigator
+import dev.octoshrimpy.quik.common.util.Bubbles
 import dev.octoshrimpy.quik.common.util.ClipboardUtils
 import dev.octoshrimpy.quik.common.util.MessageDetailsFormatter
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
@@ -109,6 +111,7 @@ import dev.octoshrimpy.quik.util.activeSubscriptions
 import dev.octoshrimpy.quik.util.FileUtils
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
+import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.extensions.getResourceBytes
 import dev.octoshrimpy.quik.util.Constants.Companion.DELAY_CANCELLED_CACHED_ATTACHMENTS_FILE_PREFIX
 import dev.octoshrimpy.quik.util.Constants.Companion.SAVED_MESSAGE_TEXT_DIR
@@ -145,6 +148,7 @@ class ComposeViewModel @Inject constructor(
     private val messageRepo: MessageRepository,
     private val scheduledMessageRepo: ScheduledMessageRepository,
     private val navigator: Navigator,
+    private val notificationManager: NotificationManager,
     private val externalNavigator: ExternalNavigator,
     private val permissionManager: PermissionManager,
     private val phoneNumberUtils: PhoneNumberUtils,
@@ -176,6 +180,11 @@ class ComposeViewModel @Inject constructor(
 
     private var bluetoothMicManager: BluetoothMicManager? = null
 
+    private val threadEmptiedTracker = ThreadEmptiedTracker()
+
+    /** Emits when the open thread has just lost all its messages; the screen decides what that means (#166). */
+    val threadEmptiedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
         // set shared subscription into state if set
         subscriptionManager.activeSubscriptionInfoList.firstOrNull {
@@ -196,7 +205,11 @@ class ComposeViewModel @Inject constructor(
         // A deleted conversation arrives as null, which closes the screen (hasError)
         val initialConversation: Flow<Conversation> = threadId.takeIf { it != 0L }
             ?.let { id -> conversationRepo.observeConversation(id) }
-            ?.onEach { conversation -> if (conversation == null) newState { copy(hasError = true) } }
+            ?.onEach { conversation ->
+                if (conversation == null) newState { copy(hasError = true) }
+                // Deleting a conversation trashes its messages and keeps the row, so it never arrives as null
+                else if (threadEmptiedTracker.update(conversation.lastMessageId)) threadEmptiedEvents.tryEmit(Unit)
+            }
             ?.filterNotNull()
             ?: emptyFlow()
 
@@ -334,9 +347,21 @@ class ComposeViewModel @Inject constructor(
                 newState { copy(hasScheduledMessages = hasAny) }
             }
 
+        prefs.bubbles.asFlow().collectIn(viewModelScope) { on ->
+            newState { copy(bubbleButton = Bubbles.offerButton(bubblesOn = on)) }
+        }
+
         // actions
         if (mode == "scheduling")
             newState { copy(scheduling = true) }
+    }
+
+    /** The screen is closing because its thread was emptied: don't write the typed draft back (it would revive the thread). */
+    fun skipDraftSave() { newState { copy(saveDraft = false) } }
+
+    /** True while Back would clear the message selection or close the thread's search bar, not close the thread. */
+    fun backHasWorkHere(): Boolean = with(state.value) {
+        selectedMessages > 0 || searching || query.isNotEmpty()
     }
 
     @SuppressLint("StringFormatInvalid")
@@ -419,6 +444,22 @@ class ComposeViewModel @Inject constructor(
             val address = state.value.messages?.second?.lastOrNull { !it.isMe() }?.address // most recent non-me msg address
                 ?: conversation.recipients.firstOrNull()?.address  // first recipient in convo
             address?.let(externalNavigator::makePhoneCall)
+        }
+
+        // Open the thread as a bubble and go back to what was under it (#184). Android shows a bubble
+        // only if its own setting for the app allows this conversation; otherwise open that setting.
+        view.optionsItemIntent.filter { it == R.id.bubble }.collectIn(view.bindScope) {
+            val conversation = latestConversation ?: return@collectIn
+            val refused = when {
+                Bubbles.blockedByAndroid(context) -> R.string.settings_bubbles_android_needed
+                withContext(Dispatchers.IO) { notificationManager.showBubble(conversation.id) } -> null
+                else -> R.string.compose_bubble_refused // "Selected", and not this conversation
+            }
+            if (refused == null) view.close()
+            else {
+                context.makeToast(refused, Toast.LENGTH_LONG)
+                externalNavigator.showBubbleSettings()
+            }
         }
 
         // Open the conversation settings if info button is clicked
@@ -943,6 +984,21 @@ class ComposeViewModel @Inject constructor(
         view.attachContactIntent.collectIn(view.bindScope) {
             newState { copy(attaching = false) }
             view.requestContact()
+        }
+
+        // Share your location as a maps link in the message box (#172); permission is asked for only now
+        suspend fun shareLocation() {
+            context.makeToast(R.string.compose_location_finding)
+            val location = LocationShare.current(context)
+            if (location == null) context.makeToast(R.string.compose_location_unavailable, Toast.LENGTH_LONG)
+            else view.appendToMessage(LocationShare.mapsLink(location.latitude, location.longitude))
+        }
+        view.attachLocationIntent.collectIn(view.bindScope) {
+            newState { copy(attaching = false) }
+            if (LocationShare.hasPermission(context)) shareLocation() else view.requestLocationPermission()
+        }
+        view.locationPermissionIntent.collectIn(view.bindScope) { granted ->
+            if (granted) shareLocation() else context.makeToast(R.string.compose_location_denied, Toast.LENGTH_LONG)
         }
 
         // Contact was selected for attachment

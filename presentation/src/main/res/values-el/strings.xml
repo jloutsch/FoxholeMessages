@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>That\'s okay</item>
     </string-array>
+    <string name="tab_personal">Προσωπικά</string>
+    <string name="tab_transactions">Συναλλαγές</string>
+    <string name="tab_promotions">Προωθήσεις</string>
+    <string name="tab_starred">Με αστέρι</string>
+    <string name="tab_starred_empty">Τα μηνύματα που επισημαίνετε με αστέρι θα εμφανίζονται εδώ</string>
+    <string name="tab_rename_hint">Όνομα καρτέλας</string>
 </resources>

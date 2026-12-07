@@ -143,6 +143,8 @@
     <string name="compose_menu_show_status">Show status</string>
     <string name="compose_menu_delete">Delete</string>
     <string name="compose_menu_star">Star</string>
+    <string name="compose_menu_bubble">Show as bubble</string>
+    <string name="compose_bubble_refused">Android didn\'t show it as a bubble. Choose \"All\" for Foxhole Messages.</string>
     <string name="compose_menu_previous">Previous</string>
     <string name="compose_menu_next">Next</string>
     <string name="compose_menu_clear">Clear</string>
@@ -663,4 +665,27 @@
     <string name="error_stt_toast">Sorry, there was an error loading the Speech-To-Text provider.</string>
 
     <string name="messages_text_share_file_error">Oops! Something went wrong while sharing</string>
+
+    <!-- Share your location (#172) -->
+    <string name="compose_location_cd">Location</string>
+    <string name="compose_location_finding">Finding your location…</string>
+    <string name="compose_location_unavailable">Couldn\'t find your location. Check that location is turned on.</string>
+    <string name="compose_location_denied">Foxhole Messages needs location permission to share your location</string>
+
+    <!-- Read by TalkBack (#171) -->
+    <string name="a11y_message_you">You</string>
+    <string name="a11y_message_failed">not sent</string>
+    <string name="a11y_message_sending">sending</string>
+    <string name="a11y_message_starred">starred</string>
+    <string name="a11y_message_attachment">attachment</string>
+    <string name="a11y_remove">Remove</string>
+    <string name="a11y_remove_attachment">Remove attachment</string>
+    <string name="a11y_remove_recipient">Remove recipient</string>
+    <plurals name="a11y_conversation_unread">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+    <string name="a11y_conversation_pinned">pinned</string>
+    <string name="a11y_conversation_scheduled">scheduled message</string>
+    <string name="two_pane_placeholder">Pick a conversation</string>
 </resources>

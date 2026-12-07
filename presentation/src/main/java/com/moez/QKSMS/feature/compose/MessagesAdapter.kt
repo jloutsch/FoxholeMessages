@@ -18,6 +18,10 @@
  */
 package dev.octoshrimpy.quik.feature.compose
 
+import dev.octoshrimpy.quik.common.util.AccessibilityText
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.AccessibilityDelegateCompat
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Job
@@ -199,6 +203,16 @@ class MessagesAdapter @Inject constructor(
         }
 
         body.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+
+        // TalkBack reads who sent the message, when and its state before the text (#171). Set on the
+        // node's text, not a description, so links in the text stay reachable.
+        ViewCompat.setAccessibilityDelegate(body, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                val label = host.getTag(R.id.accessibility_label) as? String ?: return
+                info.text = SpannableStringBuilder(label).append(": ").append((host as TextView).text)
+            }
+        })
 
         // register recycler view with compose activity for context menus
         partContextMenuRegistrar.tryEmit(parts)
@@ -533,6 +547,23 @@ class MessagesAdapter @Inject constructor(
                 )
             )
         }
+
+        // What TalkBack reads (#171). With text, the text is the message's one stop; without, the row
+        // is, and each attachment is its own stop after it.
+        val label = AccessibilityText.message(
+            context,
+            sender = contactCache[message.address]?.getDisplayName() ?: message.address,
+            time = dateFormatter.getMessageTimestamp(message.date),
+            isMe = isOutgoing,
+            failed = message.isFailedMessage(),
+            sending = message.isSending(),
+            starred = message.isStarred
+        )
+        body.setTag(R.id.accessibility_label, label)
+        holder.itemView.importantForAccessibility =
+            if (body.isVisible) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        holder.itemView.contentDescription =
+            if (body.isVisible) null else "$label, ${context.getString(R.string.a11y_message_attachment)}"
 
         // Bind the parts
         parts.adapter = partsAdapterProvider.get().apply {

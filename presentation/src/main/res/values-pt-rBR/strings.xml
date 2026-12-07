@@ -321,4 +321,10 @@
         <item>KKK</item>
         <item>Está bem</item>
     </string-array>
+    <string name="tab_personal">Pessoal</string>
+    <string name="tab_transactions">Transações</string>
+    <string name="tab_promotions">Promoções</string>
+    <string name="tab_starred">Com estrela</string>
+    <string name="tab_starred_empty">As mensagens que você marcar com estrela vão aparecer aqui</string>
+    <string name="tab_rename_hint">Nome da guia</string>
 </resources>

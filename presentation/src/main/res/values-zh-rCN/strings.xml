@@ -338,4 +338,10 @@
     <string name="dialog_edit_scheduled_message_positive_button">是的，确定编辑</string>
     <string name="dialog_clear_compose_title">清除短信内容</string>
     <string name="dialog_clear_compose">确定清除短信内容吗？本操作不可撤回。</string>
+    <string name="tab_personal">个人</string>
+    <string name="tab_transactions">交易</string>
+    <string name="tab_promotions">推广</string>
+    <string name="tab_starred">已加星标</string>
+    <string name="tab_starred_empty">您加星标的消息将显示在这里</string>
+    <string name="tab_rename_hint">标签页名称</string>
 </resources>

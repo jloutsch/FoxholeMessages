@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The words TalkBack reads before a message's text (MessagesAdapter, #171) -->
+    <item name="accessibility_label" type="id" />
+    <!-- An inbox row's swipe actions in TalkBack's actions menu, one per action so an old menu entry can't
+         do whatever that side was changed to (ConversationItemTouchCallback, #171) -->
+    <item name="a11y_swipe_archive" type="id" />
+    <item name="a11y_swipe_delete" type="id" />
+    <item name="a11y_swipe_block" type="id" />
+    <item name="a11y_swipe_call" type="id" />
+    <item name="a11y_swipe_read" type="id" />
+    <item name="a11y_swipe_unread" type="id" />
+    <item name="a11y_swipe_speak" type="id" />
+</resources>

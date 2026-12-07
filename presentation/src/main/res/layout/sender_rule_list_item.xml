@@ -33,6 +33,7 @@
 
     <ImageView
         android:id="@+id/remove"
+        android:contentDescription="@string/a11y_remove"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="center_vertical"

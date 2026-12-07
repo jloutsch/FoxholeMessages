@@ -20,6 +20,10 @@
 
 package dev.octoshrimpy.quik.feature.compose
 
+import androidx.window.embedding.ActivityEmbeddingController
+import dev.octoshrimpy.quik.feature.main.MainActivity
+import dev.octoshrimpy.quik.feature.twopane.ShownInbox
+import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
@@ -107,7 +111,8 @@ import java.util.Locale
 import javax.inject.Inject
 import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
-
+import androidx.emoji2.text.EmojiCompat
+import dev.octoshrimpy.quik.feature.extensions.redrawWhenEmojiLoads
 
 open class ComposeActivity : QkThemedActivity(), ComposeView {
 
@@ -145,6 +150,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override val attachAnyFileIntent: Flow<Unit> by lazy { merge(binding.attachAFileIcon.clicks(), binding.attachAFileLabel.clicks()) }
     override val scheduleIntent: Flow<Unit> by lazy { merge(binding.schedule.clicks(), binding.scheduleLabel.clicks()) }
     override val attachContactIntent: Flow<Unit> by lazy { merge(binding.contact.clicks(), binding.contactLabel.clicks()) }
+    override val attachLocationIntent: Flow<Unit> by lazy { merge(binding.location.clicks(), binding.locationLabel.clicks()) }
+    override val locationPermissionIntent = events<Boolean>()
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        locationPermissionIntent.tryEmit(results.values.any { it })
+    }
     override val attachAnyFileSelectedIntent = events<Uri>()
     override val contactSelectedIntent = events<Uri>()
     override val inputContentIntent by lazy { binding.message.inputContentSelected }
@@ -179,6 +189,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override val recordAudioRecord = events<MicInputCloudView.ViewState>()
 
     private var seekBarUpdater: Job? = null
+    private var emojiRedraw: EmojiCompat.InitCallback? = null
 
     private val viewModel by lazy { ViewModelProvider(this, viewModelFactory)[ComposeViewModel::class.java] }
 
@@ -240,7 +251,20 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         super.onCreate(savedInstanceState)
         binding = ComposeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        onBack { backPressedIntent.tryEmit(Unit) }
+        onBack {
+            val inbox = ShownInbox.current as? MainActivity
+            val splitWithInbox = inbox != null && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)
+            // The thread's own selection or search closes first, then the inbox's drawer or selection, then the thread
+            val inboxFirst = splitWithInbox && !viewModel.backHasWorkHere() && inbox?.consumeBackForSplit() == true
+            if (!inboxFirst) backPressedIntent.tryEmit(Unit)
+        }
+        // Beside the inbox, a conversation deleted from the left gives way to the placeholder (#166)
+        viewModel.threadEmptiedEvents.collectIn(lifecycleScope) {
+            if (ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)) {
+                viewModel.skipDraftSave()
+                finish()
+            }
+        }
         showBackButton(true)
         viewModel.bindView(this)
 
@@ -258,6 +282,8 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             binding.messageList.setHasFixedSize(true)
             messageAdapter.openedAt = SystemClock.elapsedRealtime()
             binding.messageList.adapter = messageAdapter
+            // Opened straight into the thread at app start, emoji-only messages draw at normal size
+            emojiRedraw = redrawWhenEmojiLoads { messageAdapter.notifyDataSetChanged() }
 
             // Pinch-to-zoom: only active while the Settings toggle is on, so normal scrolling
             // and clicks are unaffected the rest of the time
@@ -291,11 +317,11 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
                     // entire attach menu
                     listOf(
-                        binding.attach, binding.contact, binding.schedule, binding.attachAFileIcon,
+                        binding.attach, binding.location, binding.contact, binding.schedule, binding.attachAFileIcon,
                         binding.attachAnAudioMessageIcon, binding.gallery, binding.camera
                     ).forEach { icon -> icon.setBackgroundTint(it.container); icon.setTint(it.onContainer) }
                     listOf(
-                        binding.contactLabel, binding.scheduleLabel, binding.attachAFileLabel,
+                        binding.locationLabel, binding.contactLabel, binding.scheduleLabel, binding.attachAFileLabel,
                         binding.attachAnAudioMessageLabel, binding.galleryLabel, binding.cameraLabel
                     ).forEach { label -> label.setBackgroundTint(it.container); label.setTextColor(it.onContainer) }
 
@@ -524,6 +550,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
     override fun onDestroy() {
         super.onDestroy()
+        emojiRedraw?.let { EmojiCompat.get().unregisterInitCallback(it) }
 
         // stop any playing audio
         QkMediaPlayer.reset()
@@ -535,16 +562,24 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
 
     /**
-     * Back and Up end here, and so does a deleted or unloadable thread (hasError). A bubble overrides
-     * this to collapse instead of finishing, which would dismiss it.
+     * Back and Up end here. A bubble overrides this to collapse instead of finishing, which would
+     * dismiss it.
      */
     override fun close() {
         finish()
     }
 
+    /** False inside a bubble, which can't open itself as one (#184). */
+    protected open val offersBubbleButton = true
+
+    /** A deleted or unloadable thread (hasError), or a new message whose contact picker was cancelled. */
+    protected open fun threadGone() {
+        finish()
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
-            close()
+            threadGone()
             return
         }
 
@@ -590,6 +625,8 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
                 && state.query.isEmpty() && state.hasScheduledMessages
         binding.toolbar.menu.findItem(R.id.select_all)?.isVisible = !state.editingMode && (messageAdapter.itemCount > 1) && state.selectedMessages != 0
         binding.toolbar.menu.findItem(R.id.add)?.isVisible = state.editingMode
+        binding.toolbar.menu.findItem(R.id.bubble)?.isVisible = state.bubbleButton && offersBubbleButton
+                && !state.editingMode && state.selectedMessages == 0 && state.query.isEmpty()
         binding.toolbar.menu.findItem(R.id.call)?.isVisible = !state.editingMode && state.selectedMessages == 0
                 && state.query.isEmpty()
         binding.toolbar.menu.findItem(R.id.info)?.isVisible = !state.editingMode && state.selectedMessages == 0
@@ -777,6 +814,16 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
         // On some devices, the keyboard can cover the date picker
         binding.message.hideKeyboard()
+    }
+
+    override fun requestLocationPermission() {
+        locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    override fun appendToMessage(text: String) {
+        val current = binding.message.text?.toString().orEmpty()
+        binding.message.append(if (current.isBlank() || current.endsWith(" ") || current.endsWith("\n")) text else " $text")
+        binding.message.setSelection(binding.message.text?.length ?: 0)
     }
 
     override fun requestContact() {

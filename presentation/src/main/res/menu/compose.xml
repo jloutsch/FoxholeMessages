@@ -28,6 +28,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/bubble"
+        android:icon="@drawable/ic_bubble_chart_black_24dp"
+        android:title="@string/compose_menu_bubble"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/call"
         android:icon="@drawable/ic_call_white_24dp"
         android:title="@string/menu_call"

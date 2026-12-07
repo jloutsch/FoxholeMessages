@@ -43,6 +43,7 @@ import dev.octoshrimpy.quik.feature.scheduled.ScheduledActivity
 import dev.octoshrimpy.quik.feature.scheduled.ScheduledActivityModule
 import dev.octoshrimpy.quik.feature.settings.SettingsActivity
 import dev.octoshrimpy.quik.feature.settings.about.AboutActivity
+import dev.octoshrimpy.quik.feature.twopane.SplitPlaceholderActivity
 import dev.octoshrimpy.quik.feature.settings.messagesorting.notifications.CategoryNotificationActivity
 import dev.octoshrimpy.quik.feature.settings.messagesorting.notifications.CategoryNotificationActivityModule
 import dev.octoshrimpy.quik.injection.scope.ActivityScope
@@ -101,6 +102,10 @@ abstract class ActivityBuilderModule {
     @ActivityScope
     @ContributesAndroidInjector(modules = [])
     abstract fun bindAboutActivity(): AboutActivity
+
+    @ActivityScope
+    @ContributesAndroidInjector(modules = [])
+    abstract fun bindSplitPlaceholderActivity(): SplitPlaceholderActivity
 
     @ActivityScope
     @ContributesAndroidInjector(modules = [])

@@ -327,4 +327,10 @@
         <item>LOL</item>
         <item>To je v redu</item>
     </string-array>
+    <string name="tab_personal">Osebno</string>
+    <string name="tab_transactions">Transakcije</string>
+    <string name="tab_promotions">Promocije</string>
+    <string name="tab_starred">Z zvezdico</string>
+    <string name="tab_starred_empty">Tukaj bodo prikazana sporočila, ki jih označite z zvezdico</string>
+    <string name="tab_rename_hint">Ime zavihka</string>
 </resources>

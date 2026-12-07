@@ -321,4 +321,10 @@
         <item>হাহা</item>
         <item>তা ঠিক আছে।</item>
     </string-array>
+    <string name="tab_personal">ব্যক্তিগত</string>
+    <string name="tab_transactions">লেনদেন</string>
+    <string name="tab_promotions">প্রচার</string>
+    <string name="tab_starred">তারকাচিহ্নিত</string>
+    <string name="tab_starred_empty">আপনি যে মেসেজগুলি তারকাচিহ্নিত করবেন সেগুলি এখানে দেখা যাবে</string>
+    <string name="tab_rename_hint">ট্যাবের নাম</string>
 </resources>

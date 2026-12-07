@@ -430,4 +430,10 @@
     <string name="messageLinkHandling_dialog_negative">Ні</string>
     <string name="error_stt_toast">Вибачте, сталася помилка завантаження провайдера Speech-To-Text.</string>
     <string name="messages_text_share_file_error">Ой! Щось пішло не так під час обміну</string>
+    <string name="tab_personal">Особисті</string>
+    <string name="tab_transactions">Транзакції</string>
+    <string name="tab_promotions">Акції</string>
+    <string name="tab_starred">Із зірочкою</string>
+    <string name="tab_starred_empty">Тут з\'являтимуться повідомлення, позначені зірочкою</string>
+    <string name="tab_rename_hint">Назва вкладки</string>
 </resources>

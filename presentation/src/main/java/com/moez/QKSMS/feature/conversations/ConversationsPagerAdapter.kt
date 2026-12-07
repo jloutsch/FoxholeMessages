@@ -81,6 +81,7 @@ class ConversationsPagerAdapter(
         when (page) {
             is TabPage.Conversations -> {
                 page.touchCallback.adapter = page.conversationsAdapter
+                page.conversationsAdapter.touchCallback = page.touchCallback
                 ItemTouchHelper(page.touchCallback).attachToRecyclerView(holder.binding.recyclerView)
             }
 

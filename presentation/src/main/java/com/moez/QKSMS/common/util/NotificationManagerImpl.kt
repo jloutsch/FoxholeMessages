@@ -24,7 +24,6 @@ import dev.octoshrimpy.quik.classifier.InboxTab
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.service.notification.StatusBarNotification
 import android.app.PendingIntent
 import android.content.ContentUris
 import android.content.Context
@@ -133,12 +132,6 @@ class NotificationManagerImpl @Inject constructor(
     /**
      * Updates the notification for a particular conversation
      */
-    /** Keeps an open bubble but takes its notification out of the shade, silently. */
-    private fun hideBubbleNotification(shown: StatusBarNotification) {
-        val quiet = Bubbles.quietBubble(context, shown.notification) ?: return
-        notificationManager.notify(shown.tag, shown.id, quiet)
-    }
-
     override fun update(threadId: Long) {
         // If notifications are disabled, don't do anything
         if (!prefs.notifications(threadId).get()) {
@@ -154,16 +147,7 @@ class NotificationManagerImpl @Inject constructor(
 
         // If there are no messages to be displayed, make sure that the notification is dismissed
         if (messages.isEmpty()) {
-            notificationManager.cancel(threadId.toInt() + 100000)
-
-            // Opening a bubble marks the thread read; cancelling its notification would close the bubble
-            val shown = notificationManager.activeNotifications.firstOrNull { it.id == threadId.toInt() }
-            if (Bubbles.keepNotification(shown?.notification?.flags)) {
-                hideBubbleNotification(shown!!)
-                return
-            }
-
-            notificationManager.cancel(threadId.toInt())
+            Bubbles.clearThread(context, notificationManager, threadId)
             return
         }
 
@@ -507,6 +491,40 @@ class NotificationManagerImpl @Inject constructor(
                 }
             }
         }
+    }
+
+    override fun showBubble(threadId: Long): Boolean {
+        if (!Bubbles.supported() || !permissions.hasNotifications()) return false
+        val conversation = conversationRepo.getConversation(threadId) ?: return false
+        // Android won't bubble a notification that has no shortcut
+        val shortcut = shortcutManager.getOrCreateShortcut(threadId) ?: return false
+
+        // The notification itself stays hidden, but Android bubbles only conversation notifications,
+        // which need a message. The conversation's name stands in, so no message text is copied.
+        val style = NotificationCompat.MessagingStyle(Person.Builder().setName("Me").build())
+        if (conversation.recipients.size >= 2) {
+            style.isGroupConversation = true
+            style.conversationTitle = conversation.getTitle()
+        }
+        val sender = Person.Builder().apply {
+            conversation.recipients.firstOrNull()?.let { fromRecipient(it, context, colors) } ?: setName(conversation.getTitle())
+        }.build()
+        style.addMessage(conversation.getTitle(), conversation.lastMessage?.date ?: System.currentTimeMillis(), sender)
+
+        val contentIntent = Intent(context, ComposeActivity::class.java).putExtra("threadId", threadId)
+        val contentPI = PendingIntent.getActivity(context, threadId.toInt(), contentIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val notification = NotificationCompat.Builder(context, getChannelIdForNotification(threadId))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setStyle(style)
+                .setContentIntent(contentPI)
+                .setShortcutInfo(shortcut)
+                .setSilent(true)
+                .setBubbleMetadata(Bubbles.metadata(context, threadId, open = true))
+                .build()
+        return Bubbles.postAndConfirm(notificationManager, threadId.toInt(), notification)
     }
 
     override fun notifyFailed(msgId: Long) {

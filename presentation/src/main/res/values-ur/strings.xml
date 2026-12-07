@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>That\'s okay</item>
     </string-array>
+    <string name="tab_personal">ذاتی</string>
+    <string name="tab_transactions">لین دین</string>
+    <string name="tab_promotions">پروموشنز</string>
+    <string name="tab_starred">ستارہ زدہ</string>
+    <string name="tab_starred_empty">آپ جن پیغامات کو ستارہ لگائیں گے وہ یہاں دکھائی دیں گے</string>
+    <string name="tab_rename_hint">ٹیب کا نام</string>
 </resources>

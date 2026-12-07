@@ -324,4 +324,10 @@
         <item>LOL</item>
         <item>U redu je</item>
     </string-array>
+    <string name="tab_personal">Osobno</string>
+    <string name="tab_transactions">Transakcije</string>
+    <string name="tab_promotions">Promocije</string>
+    <string name="tab_starred">Označeno zvjezdicom</string>
+    <string name="tab_starred_empty">Ovdje će se prikazati poruke koje označite zvjezdicom</string>
+    <string name="tab_rename_hint">Naziv kartice</string>
 </resources>

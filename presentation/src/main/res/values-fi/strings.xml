@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>Se on okei</item>
     </string-array>
+    <string name="tab_personal">Henkilökohtaiset</string>
+    <string name="tab_transactions">Tapahtumat</string>
+    <string name="tab_promotions">Mainokset</string>
+    <string name="tab_starred">Tähdellä merkityt</string>
+    <string name="tab_starred_empty">Tähdellä merkitsemäsi viestit näkyvät täällä</string>
+    <string name="tab_rename_hint">Välilehden nimi</string>
 </resources>

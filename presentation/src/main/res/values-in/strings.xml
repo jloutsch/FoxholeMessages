@@ -318,4 +318,10 @@
         <item>LOL</item>
         <item>Tidak apa-apa</item>
     </string-array>
+    <string name="tab_personal">Pribadi</string>
+    <string name="tab_transactions">Transaksi</string>
+    <string name="tab_promotions">Promosi</string>
+    <string name="tab_starred">Berbintang</string>
+    <string name="tab_starred_empty">Pesan yang Anda beri bintang akan muncul di sini</string>
+    <string name="tab_rename_hint">Nama tab</string>
 </resources>

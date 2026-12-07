@@ -36,6 +36,7 @@
 
     <ImageView
         android:id="@+id/caseIcon"
+        android:contentDescription="@string/message_content_filters_dialog_case_switch"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:padding="12dp"
@@ -44,6 +45,7 @@
 
     <ImageView
         android:id="@+id/regexIcon"
+        android:contentDescription="@string/message_content_filters_dialog_regex_switch"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:padding="12dp"
@@ -52,6 +54,7 @@
 
     <ImageView
         android:id="@+id/contactsIcon"
+        android:contentDescription="@string/message_content_filters_dialog_contacts_switch"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:padding="12dp"

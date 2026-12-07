@@ -321,4 +321,10 @@
         <item>LOL</item>
         <item>That\'s okay</item>
     </string-array>
+    <string name="tab_personal">Personal</string>
+    <string name="tab_transactions">Mga Transaksyon</string>
+    <string name="tab_promotions">Mga Promosyon</string>
+    <string name="tab_starred">May Star</string>
+    <string name="tab_starred_empty">Lalabas dito ang mga mensaheng i-star mo</string>
+    <string name="tab_rename_hint">Pangalan ng tab</string>
 </resources>

@@ -327,4 +327,10 @@
         <item>LOL</item>
         <item>That\'s okay</item>
     </string-array>
+    <string name="tab_personal">Pearsanta</string>
+    <string name="tab_transactions">Malairtean</string>
+    <string name="tab_promotions">Sanasachd</string>
+    <string name="tab_starred">Le rionnag</string>
+    <string name="tab_starred_empty">Nochdaidh na teachdaireachdan a chuireas tu rionnag riutha an-seo</string>
+    <string name="tab_rename_hint">Ainm an taba</string>
 </resources>

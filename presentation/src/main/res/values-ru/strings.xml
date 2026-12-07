@@ -429,4 +429,10 @@
     <string name="deduplicating_messages_finished">Дедупликация сообщений завершена!</string>
     <string name="deduplicating_messages_no_messages">Дубликатов сообщений не обнаружено.</string>
     <string name="deduplicating_messages_failed">Не удалось выполнить дедупликацию сообщений, повторите попытку</string>
+    <string name="tab_personal">Личные</string>
+    <string name="tab_transactions">Транзакции</string>
+    <string name="tab_promotions">Промоакции</string>
+    <string name="tab_starred">Избранные</string>
+    <string name="tab_starred_empty">Здесь появятся сообщения, отмеченные звездочкой</string>
+    <string name="tab_rename_hint">Название вкладки</string>
 </resources>

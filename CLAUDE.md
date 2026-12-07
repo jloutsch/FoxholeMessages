@@ -1136,7 +1136,7 @@ draft can be discarded.
 ## v2.x — Play Store release, obfuscation, and the traps found along the way
 
 The app is live on Google Play as of the 2.x line. Current shipped
-version is **`versionCode 2286` / `versionName '2.12.1'`**. (2.3.1 was
+version is **`versionCode 2288` / `versionName '2.12.3'`**. (2.3.1 was
 split across two versionCodes: the public GitHub release `v2.3.1`
 carries 2259, and 2260 is the same tree with `minSdk` raised, built as a
 draft for Play — see the minSdk note under Play Console notes.)
@@ -1310,6 +1310,14 @@ Realm instance and write back in batched transactions, the way
 `categorizeUnclassifiedMessages` / `tagOtpMessages` now do. Snapshot
 with `.toList()` before writing: Realm queries are live, so writing the
 field you filtered on drops rows out from under the iteration.
+
+**Full sync speed (#195, measured on the S23+ 2026-12-04):** 75 s → 21 s for 19,370 messages. Each
+picture message's sender is a provider query of its own (about 6 ms); the sync now does them 16 at a
+time per batch (`fillMmsAddresses`), which is still most of the remaining time: 13.5 s for 8,411 MMS
+(15.7 s at 8 at a time, one run each).
+The emoji reparse reads each conversation's messages once instead of once per reaction (11 s → 1.3 s).
+Both log a timing line at INFO (`Full sync: …`, `Reparsed emoji reactions …`), readable in a release
+build's logcat.
 
 Related: resolve per-address lookups **once per address, not once per
 message** (`MessageCategorizer.bulkCategorizer()`). `categorize()`
@@ -1597,11 +1605,14 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   `ComposeActivity` that would open every notification, shortcut and share in a new window
   (`BubbleActivityTest`).
 - **Reading in the bubble must not cancel its notification** (Android removes the bubble):
-  `update()` keeps a notification shown as a bubble and re-posts it silently with the notification
-  hidden (`Bubbles.keepNotification`, `quietBubble`). Reading the thread in the main window, or
+  with nothing unread, `update()` calls `Bubbles.clearThread`, which keeps a notification shown as
+  a bubble and re-posts it silently with the notification hidden (`quietBubble`; tested with
+  Robolectric's notification manager in `BubblesTest`). Reading the thread in the main window, or
   Mark read in the shade with the app in the background, clears the shade and keeps the bubble.
   Deleting the thread cancels its notification outright, which removes the bubble
-  (`DeleteConversations`, found in QA of PR #185).
+  (`DeleteConversations`, found in QA of PR #185). A bubble opened on a thread that's gone anyway
+  (`hasError`) cancels its own notification and finishes (`BubbleActivity.threadGone`, #187);
+  folding would fold it again on every open.
 - **Back folds the bubble** (`BubbleActivity.close()`): `moveTaskToBack` on Android 13+, but stock
   Android 11 and 12 ignore that for a bubble's task and fold it only when Back reaches the system
   at the task's root, so there the bubble passes Back on (`QkActivity.passBackToSystem`). Back calls
@@ -1609,9 +1620,19 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   left a folded bubble blank after Android rebuilt the screen (a Font size change, #182).
 - **Picking a photo can restart the app** straight into the bubble (Android frees memory while the
   picker is open). That drew messages before emoji data loaded and crashed in `isEmojiOnly`;
-  it now treats "not loaded" as "not emoji-only" (#181).
+  it now treats "not loaded" as "not emoji-only" (#181), and the thread redraws once loading
+  finishes so emoji-only messages get their large size (`redrawWhenEmojiLoads`, #187).
+- **Android 11 can't tell "Selected" from "None"** (only `areBubblesAllowed()` exists), so there
+  someone who chose Selected is sent to Android's bubble screen each time they turn Bubbles on.
+  Accepted; Android 12+ is exact.
 - **Android controls** the bubble's position, its unread dot (no count), and the preview text next
   to it (follows the phone's font size). No app API for any of them (#183).
+- **Show as bubble** (#184): the bubble icon left of Call in a thread's top bar (Android 11+, Bubbles
+  on, not inside a bubble) posts the thread's notification hidden and auto-expanded
+  (`NotificationManager.showBubble`), then closes the thread. Android drops it without a word when
+  its setting is "Selected" and the conversation isn't, so `Bubbles.postAndConfirm` waits up to a
+  second for `FLAG_BUBBLE`, removes the hidden notification otherwise, and the app opens Android's
+  bubble screen. Checked on the Android 16 emulator (`fox_api36`) with All, Selected and None.
 - Checked on the S23+ (One UI, Android 17): bubble from a new text, opens on the right thread,
   stays while reading, reply and picture sent from it, Back folds and reopens, dot on a new text,
   reading in the main window clears the shade but keeps the bubble, Font size change after Back
@@ -1626,6 +1647,125 @@ app-wide screen only, Android 11+). With it on, message notifications carry `Bub
   sent with `adb emu sms send <number> "<text>"` arrives as a bubble that opens on the thread, and
   Back and Up fold it and reopen on the same thread. Real phones can't fake an incoming text, so an
   emulator is the way to test bubbles without a SIM. Not checked: stock Android 13–16.
+
+### TalkBack (#171, checked on the Android 16 emulator 2026-12-05)
+
+- **Every image needs a label or `importantForAccessibility="no"`.** Lint's `ContentDescription` is an
+  error since #171 (the 61 old findings were fixed, not baselined). Lint can't see custom views like
+  `QkImageView`, so check those by hand.
+- **Messages** read "Alex, 12:43 PM: text" or "You, 1:12 PM, not sent: text" (`AccessibilityText.message`,
+  set on the text's node by `MessagesAdapter`, so links stay reachable). Time and avatar are hidden; a
+  message with no text is read from its row.
+- **Inbox rows** say unread count, pinned and scheduled (`AccessibilityText.conversationState`) and offer
+  the swipe actions from Settings in TalkBack's actions menu (`ConversationItemTouchCallback.offerSwipesToAccessibility`),
+  read from the settings each time TalkBack asks, one action id per swipe action.
+- **Settings rows with a switch** are one stop that reads as a switch with its state (`PreferenceView`).
+- **Checking it:** `uiautomator dump --compressed` shows what TalkBack can reach. TalkBack itself can't be
+  driven from adb (injected taps bypass it), but on a rooted emulator image setting `pref_log_level` to 2 in
+  TalkBack's preferences logs every announcement as `ttsOutput=`.
+
+### Share location (#172, checked on the Android 16 emulator 2026-12-05)
+
+Attach menu → **Location** puts a maps link (`https://maps.google.com/?q=lat,lng`, `LocationShare.mapsLink`,
+always decimal points) into the message box; nothing is sent until Send. No street address and no map in
+the app (no `INTERNET` permission).
+
+- **Permission is asked only when Location is tapped** (`ACCESS_FINE`/`COARSE_LOCATION`); one fix, no
+  background location. The `uses-feature` location entries are `required="false"` so Play doesn't hide the
+  app from phones without GPS.
+- **Android's own location service, not Play services** (`LocationShare.current`), so the F-Droid build
+  works the same. Source order: fused, network, GPS (GPS only with precise location). A fix Android already
+  has is used if under 2 minutes old; otherwise it waits up to 30 seconds.
+- **Android 12+ asks for high accuracy when precise location is allowed.** The default "balanced" request
+  never turns GPS on, so with no Wi-Fi/network location (and on an emulator) no fix ever came.
+- **Emulator:** `adb emu geo fix <lng> <lat>` while the request is waiting (repeat it a few times).
+- **Before any Play upload:** location permissions change the Data Safety answers (location is shared only
+  with the chosen recipient, by the user's action). Update the form first.
+
+### Two-pane layout (#166, checked on the `fox_fold36` emulator 2026-12-05)
+
+On wide windows (tablets, unfolded foldables, landscape) the inbox sits on the left (40%) and the open
+conversation on the right, using Jetpack WindowManager Activity Embedding. Phone-width windows are
+unchanged. Design and plan: `docs/superpowers/`.
+
+- **The rules live in `TwoPane`** (`feature/twopane/`): a pair rule (inbox + conversation), a placeholder
+  rule (`SplitPlaceholderActivity`, "Pick a conversation", shown on the right while nothing is open) and
+  an always-expand rule for every other activity in the manifest (Settings, Details, Trash, Scheduled,
+  photo viewer, ...), so a new activity fills the window without being listed. The inbox, conversation,
+  placeholder, `BubbleActivity` and the QRF Reply popup are in no expand rule: Bubble and QRF open in
+  their own windows (a bubble, an overlay), which the library doesn't split. Split and width limits are
+  the library defaults.
+- **The manifest property `PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED` is required.** Without it the
+  library refuses every rule (`ERROR_SPLIT_PROPERTY_NOT_DECLARED`) and nothing splits, with no error
+  shown. `TwoPaneRulesTest` checks the manifest.
+- **Open conversations from the inbox's own activity.** A split replaces the right pane only for
+  launches from the primary (inbox) activity. `Navigator.showConversation`/`showCompose` start the
+  activity from `ShownInbox.current` (the resumed `MainActivity`) when there is one. Starting from the
+  application context or from the conversation itself stacks a second conversation instead.
+- **Back goes to the top-resumed activity**, which in a split is the conversation or the placeholder,
+  regardless of which side was touched last. From the conversation the order is: its own message selection or
+  search bar, then the inbox's open drawer or selection (`MainActivity.consumeBackForSplit`), then the
+  conversation closes and the inbox stays as it was (a search or Archived page stays showing). From the
+  placeholder (nothing open) Back also leaves the inbox's Search and Archived pages, as it does on a phone. Checked on `fox_fold36`: Back
+  with a conversation open closes the conversation whether the left or the right side was touched last.
+- **A deleted conversation closes its pane** (`ThreadEmptiedTracker`, `ComposeViewModel.threadEmptiedEvents`).
+  Deleting trashes the messages and keeps the row, so the thread never arrives as null; the tracker reads
+  `lastMessageId`, which both delete paths set to null. (The loaded last message is briefly null while a
+  delayed send is cancelled, so it is not used.) The pane skips its draft save before closing, or the typed
+  draft would write the conversation back into the inbox. It acts only on the moment the thread empties,
+  so an emptied thread at phone width doesn't close itself later on unfold.
+- **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the
+  split returns when unfolded.
+- **Accepted behaviour:**
+  - A notification tap opens the conversation full width over the inbox, because the notification's
+    `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
+    Tested, not adopted: starting `MainActivity` with `screen=compose` and a `threadId` splits when the
+    app is already open, but on a cold start the conversation still opens full width. Probable cause, not
+    proven: `ShownInbox.current` is still null when `Navigator` runs, so it launches from the application
+    context.
+  - The recipient picker (New message, widget "+") fills the window, then returns to the split. The
+    widget's "+" stacks the new message on the right pane beside the open conversation.
+  - Forward from the open conversation replaces it in the split (reported in review, not tried on the emulator).
+  - Scroll position is not kept across fold and unfold: a thread scrolled to the top came back at the newest
+    message (checked on `fox_fold36`). The draft is kept.
+  - The QRF Reply popup is an overlay over the split. Its "Open conversation" item opens the conversation on
+    the right pane (checked on `fox_fold36`). The popup's own expand button only expands the popup.
+  - A conversation shortcut or widget row opens on the right pane. With a conversation already open, the
+    shortcut stacks a second one over it (the first stays underneath).
+  - The "Starred" tab label is cut off until the tab strip is scrolled; the strip scrolls, so nothing is lost.
+- **Checked on `fox_fold36` (unfolded):** placeholder, open, replace, Back; + button; Settings, Details, Trash and
+  Scheduled full window; search and Starred taps; fold and unfold with a draft, and rotation with
+  a draft; Show as bubble from the right pane (bubble works, right pane returns to the placeholder).
+  Phone width on `fox_api36`: open a conversation, Back, Settings, same as before. Not checked: the photo viewer (no picture message
+  on the emulator).
+- **Testing:** `fox_fold36`, `adb emu fold` / `adb emu unfold` (or the emulator toolbar). The fold emulator has
+  two displays: use `screencap -d <display id>`, and the unfolded one is `4619827259835644672`.
+  `dumpsys activity containers` shows the split bounds.
+
+### Startup profile (#170, measured on the S23+ 2026-12-04)
+
+A baseline profile tells Android which code to compile ahead of time. It is
+`presentation/src/main/generated/baselineProfiles/baseline-prof.txt`, recorded by the `:baselineprofile`
+module (benchmark 1.5.0 plugin) and committed; `androidx.profileinstaller` hands it to Android on
+sideloaded installs. R8 rewrites its names for the shrunk build. Cold start to the inbox on the S23+:
+median 415 ms without it, 354 ms with it (10 runs each). An emulator on the Mac showed no clear
+difference: its processor is too fast for this to show.
+
+- **Re-record it** after big changes to startup, the inbox or the thread screen: `BaselineProfileGenerator`
+  (cold start, scroll the inbox, open and scroll a conversation). Measure with `StartupBenchmark`.
+- **The benchmark builds are `com.foxhole.messages.benchmark`**, signed with the debug key, so they
+  install next to the real app (`androidComponents` block in `presentation/build.gradle`).
+- **The inbox needs the default SMS role**: without it the app asks for the role on every open and never
+  syncs. The tests take the role only on an emulator. On a phone, make the benchmark app the default
+  by hand for the run and give it back afterwards (`cmd role add-role-holder android.app.role.SMS …`).
+- **On an emulator, texts must come from contacts**, or they sort into Promotions and the Personal tab
+  the app opens on stays empty.
+- **With a phone also plugged in**, Gradle's connected tasks (`generateReleaseBaselineProfile`,
+  `connectedBenchmarkReleaseAndroidTest`) install on every device. Set `ANDROID_SERIAL`, or install the
+  APKs with `adb -s` and run `am instrument` (how it was done here).
+- Benchmark 1.5 writes only a startup profile (`…-startup-prof.txt`) when `includeInStartupProfile` is
+  on; it was copied to `baseline-prof.txt`. The startup profile itself (DEX layout) needs
+  `dexLayoutOptimization`, not turned on.
 
 ### Reactions to pictures (verified 2026-11-21)
 

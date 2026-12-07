@@ -24,7 +24,9 @@ buildscript {
     ext.okhttp3_version = '4.12.0'
     ext.room_version = '2.8.4'
     ext.timber_version = '5.0.1'
+    ext.androidx_window_version = '1.5.1'
     ext.androidx_work_version = "2.12.0"
+    ext.benchmark_version = "1.5.0"
 
     ext.abiCodes = ['armeabi-v7a': 1, 'arm64-v8a': 2]
 
@@ -41,6 +43,8 @@ buildscript {
         // KSP 2.3+ is versioned on its own (no longer <Kotlin version>-<release>); 2.3.1 added
         // support for AGP 9's built-in Kotlin
         classpath "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.13"
+        // Records which code runs at startup so Android compiles it ahead of time (#170)
+        classpath "androidx.benchmark:benchmark-baseline-profile-gradle-plugin:$benchmark_version"
     }
 }
 

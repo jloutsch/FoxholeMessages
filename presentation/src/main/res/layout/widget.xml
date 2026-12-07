@@ -25,6 +25,7 @@
     <!-- Background card. Needs to be an ImageView because nothing else supports tinting -->
     <ImageView
         android:id="@+id/background"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:src="@drawable/rounded_rectangle_4dp" />
@@ -32,6 +33,7 @@
     <!-- Apply the background card -->
     <ImageView
         android:id="@+id/toolbar"
+        android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:src="@drawable/rounded_rectangle_top_4dp" />
@@ -54,6 +56,7 @@
 
     <ImageView
         android:id="@+id/compose"
+        android:contentDescription="@string/main_fab_cd"
         android:layout_width="48dp"
         android:layout_height="0dp"
         android:layout_alignTop="@id/toolbar"

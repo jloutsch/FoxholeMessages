@@ -319,4 +319,10 @@
         <item>大丈夫</item>
     </string-array>
     <string name="menu_mms_part_share">共有</string>
+    <string name="tab_personal">個人</string>
+    <string name="tab_transactions">取引</string>
+    <string name="tab_promotions">プロモーション</string>
+    <string name="tab_starred">スター付き</string>
+    <string name="tab_starred_empty">スターを付けたメッセージがここに表示されます</string>
+    <string name="tab_rename_hint">タブ名</string>
 </resources>

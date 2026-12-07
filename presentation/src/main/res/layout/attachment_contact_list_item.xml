@@ -36,6 +36,7 @@
 
         <ImageView
             android:id="@+id/vCardAvatar"
+            android:importantForAccessibility="no"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="16dp"
@@ -80,6 +81,7 @@
 
     <ImageView
         android:id="@+id/detach"
+        android:contentDescription="@string/a11y_remove_attachment"
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_gravity="top|end"

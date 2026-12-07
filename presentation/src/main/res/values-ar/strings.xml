@@ -443,4 +443,10 @@
     <string name="error_stt_toast">عذراً، حدث خطأ أثناء تحميل موفر خدمة تحويل الكلام إلى نص.</string>
     <string name="messages_text_share_file_error">عذراً! حدث خطأ ما أثناء المشاركة</string>
     <string name="message_content_filters_dialog_case_switch">حساس لحالة الأحرف</string>
+    <string name="tab_personal">شخصية</string>
+    <string name="tab_transactions">المعاملات</string>
+    <string name="tab_promotions">العروض الترويجية</string>
+    <string name="tab_starred">المميّزة بنجمة</string>
+    <string name="tab_starred_empty">ستظهر هنا الرسائل التي تميّزها بنجمة</string>
+    <string name="tab_rename_hint">اسم علامة التبويب</string>
 </resources>

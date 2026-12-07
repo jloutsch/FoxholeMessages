@@ -223,6 +223,8 @@ class MainViewModel @Inject constructor(
         super.onCleared()
     }
 
+    fun backHasWorkHere(includePages: Boolean = false): Boolean = state.value.backHasWork(includePages)
+
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class) // debounce, flatMapLatest: stable in practice
     override fun bindView(view: MainView) {
         super.bindView(view)

@@ -18,6 +18,12 @@
  */
 package dev.octoshrimpy.quik.feature.conversations
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.AccessibilityDelegateCompat
+import android.os.Bundle
+import dev.octoshrimpy.quik.common.util.AccessibilityText
+import androidx.core.view.ViewCompat
+import android.view.View
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.flowOn
@@ -136,6 +142,36 @@ class ConversationItemTouchCallback @Inject constructor(
             super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
         }
     }
+
+    /**
+     * TalkBack can't swipe, so [row] offers the swipe actions set in Settings in TalkBack's actions menu
+     * (#171). Read from the settings each time TalkBack asks, so a row drawn before a change never names
+     * one action and does another.
+     */
+    fun offerSwipesToAccessibility(row: View, threadId: () -> Long?) {
+        ViewCompat.setAccessibilityDelegate(row, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                val names = context.resources.getStringArray(R.array.settings_swipe_actions)
+                currentSwipes().forEach { (action, _) ->
+                    info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(swipeActionIds[action], names[action]))
+                }
+            }
+
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                val direction = currentSwipes().firstOrNull { (swipe, _) -> swipeActionIds[swipe] == action }?.second
+                    ?: return super.performAccessibilityAction(host, action, args)
+                val id = threadId() ?: return false
+                return swipes.tryEmit(id to direction)
+            }
+        })
+    }
+
+    private fun currentSwipes() = AccessibilityText.swipeActions(prefs.swipeRight.get(), prefs.swipeLeft.get())
+
+    // Indexed by Preferences.SWIPE_ACTION_*; NONE (0) is never offered
+    private val swipeActionIds = listOf(View.NO_ID, R.id.a11y_swipe_archive, R.id.a11y_swipe_delete, R.id.a11y_swipe_block,
+            R.id.a11y_swipe_call, R.id.a11y_swipe_read, R.id.a11y_swipe_unread, R.id.a11y_swipe_speak)
 
     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
         swipes.tryEmit(Pair(viewHolder.itemId, direction))

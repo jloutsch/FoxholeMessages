@@ -423,4 +423,10 @@
     <string name="deduplicating_messages_no_messages">Não foram encontrados duplicados.</string>
     <string name="deduplicating_messages_failed">Falha ao deduplicar. Por favor, tente novamente.</string>
     <string name="notification_foreground_worker_channel_name">Serviço de notificação de receção de mensagens</string>
+    <string name="tab_personal">Pessoal</string>
+    <string name="tab_transactions">Transações</string>
+    <string name="tab_promotions">Promoções</string>
+    <string name="tab_starred">Com estrela</string>
+    <string name="tab_starred_empty">As mensagens que marcar com estrela aparecem aqui</string>
+    <string name="tab_rename_hint">Nome do separador</string>
 </resources>
