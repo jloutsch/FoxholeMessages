@@ -187,6 +187,73 @@ class EmojiReactionPatternsTest {
         assertNull(ml.parse("നമസ്കാരം"))
     }
 
+    // --- Spanish (Apple's iOS wording, IMSharedUtilities.loctable, iOS 27): Spain ("es") and
+    // Latin America/US ("es_419", "es_US" are identical) word every tapback differently ---
+
+    private val spanish by lazy {
+        EmojiReactionPatterns().apply { addLocale(EmojiReactionPatterns.parsePatternsJson(moshi, File(assetDir, "es.json").readText())) }
+    }
+
+    private fun assertSpanish(body: String, emoji: String, message: String, removal: Boolean = false) {
+        val r = spanish.parse(body)
+        assertEquals(body, emoji, r?.emoji)
+        assertEquals(body, message, r?.originalMessage)
+        assertEquals(body, removal, r?.isRemoval)
+        assertEquals(body, message.isEmpty(), r?.targetsAttachment)
+    }
+
+    @Test
+    fun spanishTapbacksLatinAmerica() {
+        // The message that showed up as text (2026-12-07), verbatim
+        assertSpanish("Le encantó “Nhy I take it 😂”", "❤️", "Nhy I take it 😂")
+        assertSpanish("Le gustó “Hola”", "👍", "Hola")
+        assertSpanish("No le gustó “Hola”", "👎", "Hola")
+        assertSpanish("Le dio risa “Hola”", "😂", "Hola")
+        assertSpanish("Exclamó por “Hola”", "‼️", "Hola")
+        assertSpanish("Dudó sobre “Hola”", "❓", "Hola")
+        assertSpanish("Reaccionó con 🎉 a “Hola”", "🎉", "Hola")
+        assertSpanish("Dejó de encantarle “Hola”", "❤️", "Hola", removal = true)
+        assertSpanish("Dejó de no gustarle “Hola”", "👎", "Hola", removal = true)
+        assertSpanish("Eliminó 🎉 de “Hola”", "🎉", "Hola", removal = true)
+    }
+
+    @Test
+    fun spanishTapbacksSpain() {
+        assertSpanish("Le encanta “Hola”", "❤️", "Hola")
+        assertSpanish("Le gusta “Hola”", "👍", "Hola")
+        assertSpanish("No le gusta “Hola”", "👎", "Hola")
+        assertSpanish("Le hace gracia “Hola”", "😂", "Hola")
+        assertSpanish("Le sorprende “Hola”", "‼️", "Hola")
+        assertSpanish("Duda sobre “Hola”", "❓", "Hola")
+        assertSpanish("Se ha reaccionado con 🎉 a “Hola”", "🎉", "Hola")
+        assertSpanish("Ya no le gusta “Hola”", "👍", "Hola", removal = true)
+        assertSpanish("Ya no le disgusta “Hola”", "👎", "Hola", removal = true)
+        assertSpanish("Ha eliminado 🎉 de “Hola”.", "🎉", "Hola", removal = true)   // Apple's full stop
+    }
+
+    @Test
+    fun spanishPictureReactions() {
+        assertSpanish("Le encantó una imagen", "❤️", "")
+        assertSpanish("Le encanta la imagen", "❤️", "")
+        assertSpanish("Le gustó un video", "👍", "")
+        assertSpanish("Le gusta el vídeo", "👍", "")
+        assertSpanish("Le dio risa un mensaje de audio", "😂", "")
+        assertSpanish("Dudó sobre un contacto", "❓", "")
+        assertSpanish("Dejó de dudar sobre una ubicación", "❓", "", removal = true)
+        assertSpanish("Ya no le hace gracia el evento", "😂", "", removal = true)
+    }
+
+    @Test
+    fun ordinarySpanishTextIsNotAReaction() {
+        // A false match hides a real message, so near-misses must stay plain text. Mixed forms
+        // (Spain's verb with Latin America's object) aren't Apple's wording either.
+        listOf(
+            "Le encantó la película", "Le gustó mucho", "No le gusta nada", "Le encanta una imagen",
+            "Le gustó el vídeo", "Le encantó “sin cerrar", "Le encantó \"comillas rectas\"",
+            "Reaccionó mal a la noticia", "Eliminó la foto", "Le encantó “Hola” y más"
+        ).forEach { assertNull(it, spanish.parse(it)) }
+    }
+
     @Test
     fun blankPatternsAreIgnored() {
         // Untranslated entries arrive as "" from translation services; Regex("") would match everything.
