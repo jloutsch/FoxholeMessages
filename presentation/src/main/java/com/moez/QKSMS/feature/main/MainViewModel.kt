@@ -114,7 +114,8 @@ class MainViewModel @Inject constructor(
     companion object {
         // Bump to re-run the emoji reaction reparse once on every device's next launch
         // 5: reactions you sent (typed by hand before #162) are now credited to you, not the recipient
-        private const val EMOJI_REPARSE_VERSION = 5
+        // 6: Spanish iPhone tapbacks (es.json) are recognised; ones already received showed as text
+        private const val EMOJI_REPARSE_VERSION = 6
     }
 
     private var lastArchivedThreadIds = listOf<Long>(0)
