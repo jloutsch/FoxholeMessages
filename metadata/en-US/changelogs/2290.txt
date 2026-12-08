@@ -1,0 +1,2 @@
+What's new in 2.14.0:
+- "Move to…" in a conversation's Details screen shows which inbox tab it's in and moves it to another, without going back to the inbox.
