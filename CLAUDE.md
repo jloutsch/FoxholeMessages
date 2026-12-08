@@ -1715,6 +1715,10 @@ unchanged. Design and plan: `docs/superpowers/`.
   delayed send is cancelled, so it is not used.) The pane skips its draft save before closing, or the typed
   draft would write the conversation back into the inbox. It acts only on the moment the thread empties,
   so an emptied thread at phone width doesn't close itself later on unfold.
+  **At every width since #210**, not only beside the inbox: deleting a conversation from its Details screen
+  closes Details and the conversation, back to the inbox (it used to leave Details open, then an empty
+  thread), and so does deleting a thread's last remaining message. The conversation closes through
+  `threadGone()`, so inside a bubble its notification (and the bubble) goes too. Details uses the same tracker.
 - **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the
   split returns when unfolded.
 - **Accepted behaviour:**
