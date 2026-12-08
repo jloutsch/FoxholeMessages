@@ -136,6 +136,7 @@ class MainActivity : QkThemedActivity(), MainView {
         conversationTabPages.map { it.touchCallback.swipes }.merge()
     }
     override val changelogMoreIntent by lazy { changelogDialog.moreClicks }
+    override val changelogClosedIntent by lazy { changelogDialog.closed }
     override val undoArchiveIntent = events<Unit>()
     override val snackbarButtonIntent = events<Unit>()
 

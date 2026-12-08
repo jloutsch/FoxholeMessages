@@ -70,12 +70,12 @@ import dev.octoshrimpy.quik.repository.ScheduledMessageRepository
 import dev.octoshrimpy.quik.repository.SyncRepository
 import dev.octoshrimpy.quik.util.Preferences
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.Locale
 import javax.inject.Inject
-import kotlinx.coroutines.DelicateCoroutinesApi
 
 class MainViewModel @Inject constructor(
     context: Context,
@@ -119,6 +119,10 @@ class MainViewModel @Inject constructor(
     }
 
     private var lastArchivedThreadIds = listOf<Long>(0)
+
+    // "What's new" after an update, until its box is closed
+    private var changelogChecked = false
+    private val pendingChangelog = MutableStateFlow<ChangelogManager.CumulativeChangelog?>(null)
 
     // Released when the ViewModel is cleared, as under RxJava
     private val interactors = listOf(deleteConversations, markAllSeen, markArchived, markUnarchived, syncContacts, syncMessages)
@@ -269,21 +273,24 @@ class MainViewModel @Inject constructor(
             }
         }
 
-        // Show changelog
-        if (changelogManager.didUpdate()) {
-            if (Locale.getDefault().language.startsWith("en")) {
-                @OptIn(DelicateCoroutinesApi::class) // shown once after an update
-                GlobalScope.launch(Dispatchers.Main) {
-                    val changelog = changelogManager.getChangelog()
+        // Show "What's new" once after an update. Checked once per view model: on a wide screen the
+        // inbox is recreated as it moves into the split, and each copy used to show its own box (the
+        // second one empty, as the first had marked it seen). Seen is marked after loading, which
+        // lists the changes since the last seen version. The box stays pending until it's closed,
+        // so a recreated inbox shows it again instead of losing it
+        if (!changelogChecked) {
+            changelogChecked = true
+            if (changelogManager.didUpdate() && Locale.getDefault().language.startsWith("en")) {
+                viewModelScope.launch {
+                    pendingChangelog.value = changelogManager.getChangelog()
                     changelogManager.markChangelogSeen()
-                    view.showChangelog(changelog)
                 }
             } else {
                 changelogManager.markChangelogSeen()
             }
-        } else {
-            changelogManager.markChangelogSeen()
         }
+        pendingChangelog.filterNotNull().collectIn(view.bindScope) { view.showChangelog(it) }
+        view.changelogClosedIntent.collectIn(view.bindScope) { pendingChangelog.value = null }
 
         view.changelogMoreIntent.collectIn(view.bindScope) { externalNavigator.showChangelog() }
 

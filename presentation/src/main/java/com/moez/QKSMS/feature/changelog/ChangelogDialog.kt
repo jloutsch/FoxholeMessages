@@ -31,6 +31,9 @@ class ChangelogDialog(activity: MainActivity) {
 
     val moreClicks = events<Unit>()
 
+    /** The box was closed (More, Dismiss, Back or a tap outside); not sent when the screen is destroyed. */
+    val closed = events<Unit>()
+
     private val dialog: AlertDialog
     private val adapter = ChangelogAdapter(activity)
 
@@ -40,6 +43,7 @@ class ChangelogDialog(activity: MainActivity) {
         dialog = AlertDialog.Builder(activity)
                 .setCancelable(true)
                 .setView(layout.root)
+                .setOnDismissListener { closed.tryEmit(Unit) }
                 .create()
 
         layout.version.text = activity.getString(R.string.changelog_version, BuildConfig.VERSION_NAME)

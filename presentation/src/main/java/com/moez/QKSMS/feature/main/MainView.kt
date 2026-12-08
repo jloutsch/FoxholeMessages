@@ -42,6 +42,7 @@ interface MainView : QkView<MainState> {
     val renameConversationIntent: Flow<String>
     val swipeConversationIntent: Flow<Pair<Long, Int>>
     val changelogMoreIntent: Flow<Unit>
+    val changelogClosedIntent: Flow<Unit>
     val undoArchiveIntent: Flow<Unit>
     val snackbarButtonIntent: Flow<Unit>
 
