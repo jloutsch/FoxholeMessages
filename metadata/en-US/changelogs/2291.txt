@@ -1,0 +1,2 @@
+What's new in 2.14.1:
+- Deleting a conversation from its Details screen goes back to the inbox, instead of staying on Details and then showing an empty conversation.
