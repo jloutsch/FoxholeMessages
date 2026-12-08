@@ -33,6 +33,7 @@ class ConversationInfoAdapter @Inject constructor(
     val backgroundImageLongClicks = events<Unit>()
     val markUnreadClicks = events<Unit>()
     val pinClicks = events<Unit>()
+    val moveToClicks = events<Unit>()
     val archiveClicks = events<Unit>()
     val blockClicks = events<Unit>()
     val deleteClicks = events<Unit>()
@@ -74,6 +75,7 @@ class ConversationInfoAdapter @Inject constructor(
                     }
                     binding.markUnread.setOnClickListener { markUnreadClicks.tryEmit(Unit) }
                     binding.pin.setOnClickListener { pinClicks.tryEmit(Unit) }
+                    binding.moveTo.setOnClickListener { moveToClicks.tryEmit(Unit) }
                     binding.archive.setOnClickListener { archiveClicks.tryEmit(Unit) }
                     binding.block.setOnClickListener { blockClicks.tryEmit(Unit) }
                     binding.delete.setOnClickListener { deleteClicks.tryEmit(Unit) }
@@ -122,6 +124,8 @@ class ConversationInfoAdapter @Inject constructor(
                     true -> R.string.main_menu_unpin
                     false -> R.string.main_menu_pin
                 })
+
+                binding.moveTo.summary = context.getString(R.string.info_tab_summary, item.tabName)
 
                 binding.archive.isEnabled = !item.blocked
                 binding.archive.title = context.getString(when (item.archived) {

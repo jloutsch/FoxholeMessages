@@ -35,6 +35,8 @@ interface ConversationInfoView : QkView<ConversationInfoState> {
     fun backgroundImageSelected(): Flow<Uri>
     fun markUnreadClicks(): Flow<Unit>
     fun pinClicks(): Flow<Unit>
+    fun moveToClicks(): Flow<Unit>
+    fun moveToChanges(): Flow<String>
     fun archiveClicks(): Flow<Unit>
     fun blockClicks(): Flow<Unit>
     fun deleteClicks(): Flow<Unit>
@@ -47,5 +49,7 @@ interface ConversationInfoView : QkView<ConversationInfoState> {
     fun showBlockingDialog(conversations: List<Long>, block: Boolean)
     fun requestDefaultSms()
     fun showDeleteDialog()
+    /** The "Move to…" choices (category to tab name), with the conversation's current tab checked. */
+    fun showMoveToDialog(choices: List<Pair<String, String>>, current: String)
 
 }
