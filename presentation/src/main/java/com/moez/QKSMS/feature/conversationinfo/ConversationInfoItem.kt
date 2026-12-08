@@ -13,6 +13,8 @@ sealed class ConversationInfoItem {
         val archived: Boolean,
         val blocked: Boolean,
         val pinned: Boolean = false,
+        // The inbox tab the conversation shows under, as the inbox names it (#207)
+        val tabName: String = "",
         val backgroundUri: String = ""
     ) : ConversationInfoItem()
 
