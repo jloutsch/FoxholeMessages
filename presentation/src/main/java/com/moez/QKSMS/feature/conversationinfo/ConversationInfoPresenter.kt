@@ -33,6 +33,7 @@ import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.Navigator
 import dev.octoshrimpy.quik.common.util.ClipboardUtils
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
+import dev.octoshrimpy.quik.feature.compose.ThreadEmptiedTracker
 import dev.octoshrimpy.quik.feature.conversationinfo.ConversationInfoItem.ConversationInfoMedia
 import dev.octoshrimpy.quik.feature.conversationinfo.ConversationInfoItem.ConversationInfoRecipient
 import dev.octoshrimpy.quik.classifier.InboxTab
@@ -77,11 +78,16 @@ class ConversationInfoPresenter @Inject constructor(
     private val conversation = MutableStateFlow<Conversation?>(null)
 
     init {
-        // A deleted conversation arrives as null, which closes the screen (hasError)
+        // A deleted conversation closes the screen (hasError). Deleting trashes its messages and
+        // keeps the conversation, so that shows as the conversation emptying, not as null
+        val emptied = ThreadEmptiedTracker()
         conversationRepo.observeConversation(threadId).collectIn(presenterScope) { conversation ->
             when {
                 conversation == null -> newState { copy(hasError = true) }
-                conversation.id != 0L -> this.conversation.value = conversation
+                conversation.id != 0L -> {
+                    this.conversation.value = conversation
+                    if (emptied.update(conversation.lastMessageId)) newState { copy(hasError = true) }
+                }
             }
         }
 

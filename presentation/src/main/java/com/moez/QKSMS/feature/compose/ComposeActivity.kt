@@ -258,12 +258,12 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             val inboxFirst = splitWithInbox && !viewModel.backHasWorkHere() && inbox?.consumeBackForSplit() == true
             if (!inboxFirst) backPressedIntent.tryEmit(Unit)
         }
-        // Beside the inbox, a conversation deleted from the left gives way to the placeholder (#166)
+        // A conversation that loses all its messages closes, back to the inbox: deleted from its
+        // Details screen, from the inbox beside it (two-pane, #166), or its messages deleted here.
+        // Deleting trashes the messages and keeps the conversation, so it never arrives as null
         viewModel.threadEmptiedEvents.collectIn(lifecycleScope) {
-            if (ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)) {
-                viewModel.skipDraftSave()
-                finish()
-            }
+            viewModel.skipDraftSave()
+            threadGone()
         }
         showBackButton(true)
         viewModel.bindView(this)
