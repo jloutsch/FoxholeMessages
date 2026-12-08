@@ -1721,6 +1721,12 @@ unchanged. Design and plan: `docs/superpowers/`.
   `threadGone()`, so inside a bubble its notification (and the bubble) goes too. Details uses the same tracker.
 - **Fold, unfold and rotation keep the draft**: the conversation fills the screen when folded and the
   split returns when unfolded.
+- **The inbox is recreated about a second after a cold start on a wide screen**, as it moves into the
+  split, so `MainViewModel.bindView` runs twice with the same view model. Anything that should happen
+  once per launch must be guarded in the view model, not by a saved setting that's written later.
+  "What's new" showed twice until #212 (the second box empty, as the first had already marked it seen);
+  it now loads once (`changelogChecked`) and stays pending until its box is closed, so a recreated
+  inbox shows it again. Folding doesn't recreate the inbox; a system font size change does.
 - **Accepted behaviour:**
   - A notification tap opens the conversation full width over the inbox, because the notification's
     `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
