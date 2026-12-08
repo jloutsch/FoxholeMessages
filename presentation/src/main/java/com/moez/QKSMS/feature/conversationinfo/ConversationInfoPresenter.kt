@@ -35,6 +35,10 @@ import dev.octoshrimpy.quik.common.util.ClipboardUtils
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
 import dev.octoshrimpy.quik.feature.conversationinfo.ConversationInfoItem.ConversationInfoMedia
 import dev.octoshrimpy.quik.feature.conversationinfo.ConversationInfoItem.ConversationInfoRecipient
+import dev.octoshrimpy.quik.classifier.InboxTab
+import dev.octoshrimpy.quik.feature.conversations.categoryDisplayName
+import dev.octoshrimpy.quik.feature.conversations.moveToChoices
+import dev.octoshrimpy.quik.interactor.MoveConversationsToTab
 import dev.octoshrimpy.quik.interactor.DeleteConversations
 import dev.octoshrimpy.quik.interactor.MarkArchived
 import dev.octoshrimpy.quik.interactor.MarkPinned
@@ -61,6 +65,7 @@ class ConversationInfoPresenter @Inject constructor(
     private val markUnarchived: MarkUnarchived,
     private val markPinned: MarkPinned,
     private val markUnpinned: MarkUnpinned,
+    private val moveConversationsToTab: MoveConversationsToTab,
     private val navigator: Navigator,
     private val externalNavigator: ExternalNavigator,
     private val permissionManager: PermissionManager
@@ -94,6 +99,7 @@ class ConversationInfoPresenter @Inject constructor(
                     archived = conversation.archived,
                     blocked = conversation.blocked,
                     pinned = conversation.pinned,
+                    tabName = categoryDisplayName(context, prefs, InboxTab.of(conversation)),
                     backgroundUri = backgroundUri)
             data += parts.map(::ConversationInfoMedia)
             data
@@ -105,6 +111,7 @@ class ConversationInfoPresenter @Inject constructor(
         markArchived.dispose()
         markUnarchived.dispose()
         deleteConversations.dispose()
+        moveConversationsToTab.dispose()
         super.onCleared()
     }
 
@@ -173,6 +180,18 @@ class ConversationInfoPresenter @Inject constructor(
                 true -> markUnpinned.execute(listOf(conversation.id))
                 false -> markPinned.execute(listOf(conversation.id))
             }
+        }
+
+        // Show which tab the conversation is in and move it to another (#207), the same as the
+        // inbox's "Move to…": the sender rule makes their next text sort there too
+        view.moveToClicks().collectIn(view.bindScope) {
+            val conversation = conversation.value ?: return@collectIn
+            view.showMoveToDialog(moveToChoices(context, prefs), InboxTab.of(conversation))
+        }
+
+        view.moveToChanges().collectIn(view.bindScope) { category ->
+            val conversation = conversation.value ?: return@collectIn
+            moveConversationsToTab.execute(MoveConversationsToTab.Params(listOf(conversation.id), category))
         }
 
         // Toggle the archived state of the conversation

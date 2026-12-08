@@ -56,6 +56,8 @@
     <string name="main_menu_unread">Mark unread</string>
     <string name="main_menu_block">Block</string>
     <string name="main_menu_move_to">Move to…</string>
+    <!-- Details screen: the inbox tab this conversation is in, e.g. "In Transactions" -->
+    <string name="info_tab_summary">In %s</string>
     <string name="main_menu_send_now">Send now</string>
     <string name="main_menu_rename_conversation">Rename conversation</string>
     <string name="main_syncing">Syncing messages…</string>

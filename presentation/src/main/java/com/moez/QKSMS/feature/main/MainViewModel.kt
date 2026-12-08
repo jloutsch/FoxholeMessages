@@ -50,6 +50,7 @@ import dev.octoshrimpy.quik.interactor.DeleteConversations
 import dev.octoshrimpy.quik.interactor.MarkAllSeen
 import dev.octoshrimpy.quik.interactor.MarkArchived
 import dev.octoshrimpy.quik.interactor.MarkPinned
+import dev.octoshrimpy.quik.interactor.MoveConversationsToTab
 import dev.octoshrimpy.quik.interactor.MarkRead
 import dev.octoshrimpy.quik.interactor.MarkUnarchived
 import dev.octoshrimpy.quik.interactor.MarkUnpinned
@@ -66,7 +67,6 @@ import dev.octoshrimpy.quik.repository.ConversationRepository
 import dev.octoshrimpy.quik.repository.EmojiReactionRepository
 import dev.octoshrimpy.quik.repository.MessageRepository
 import dev.octoshrimpy.quik.repository.ScheduledMessageRepository
-import dev.octoshrimpy.quik.repository.SenderCategoryRuleRepository
 import dev.octoshrimpy.quik.repository.SyncRepository
 import dev.octoshrimpy.quik.util.Preferences
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +93,7 @@ class MainViewModel @Inject constructor(
     private val markUnpinned: MarkUnpinned,
     private val markUnread: MarkUnread,
     private val scheduledMessageRepo: ScheduledMessageRepository,
-    private val senderCategoryRuleRepo: SenderCategoryRuleRepository,
+    private val moveConversationsToTab: MoveConversationsToTab,
     private val speakThreads: SpeakThreads,
     private val navigator: Navigator,
     private val externalNavigator: ExternalNavigator,
@@ -493,18 +493,13 @@ class MainViewModel @Inject constructor(
             }
         }
 
-        // Move the selected conversations to a category, and remember the choice as a sender rule
+        // Move the selected conversations to a tab, and remember the choice as a sender rule
         // for each of their recipients so future messages from them sort the same way
         view.moveToIntent.collectIn(view.bindScope) { category ->
             val conversationIds = selectedConversations.toList()
             view.clearSelection()
             withContext(Dispatchers.IO) {
-                conversationRepo.updateCategoryOverride(conversationIds, category)
-                conversationIds.forEach { conversationId ->
-                    conversationRepo.getConversation(conversationId)?.recipients?.forEach { recipient ->
-                        senderCategoryRuleRepo.setRule(recipient.address, category)
-                    }
-                }
+                moveConversationsToTab.perform(MoveConversationsToTab.Params(conversationIds, category))
             }
         }
 

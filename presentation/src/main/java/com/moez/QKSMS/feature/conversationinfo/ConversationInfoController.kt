@@ -63,6 +63,7 @@ class ConversationInfoController(
 
     private val nameChangeEvents = events<String>()
     private val confirmDeleteEvents = events<Unit>()
+    private val moveToEvents = events<String>()
     private val backgroundImageSelectedEvents = events<Uri>()
 
     private lateinit var openBackgroundImage: ActivityResultLauncher<QkActivityResultContracts.OpenDocumentParams>
@@ -125,6 +126,8 @@ class ConversationInfoController(
     override fun backgroundImageSelected(): Flow<Uri> = backgroundImageSelectedEvents
     override fun markUnreadClicks(): Flow<Unit> = adapter.markUnreadClicks
     override fun pinClicks(): Flow<Unit> = adapter.pinClicks
+    override fun moveToClicks(): Flow<Unit> = adapter.moveToClicks
+    override fun moveToChanges(): Flow<String> = moveToEvents
     override fun archiveClicks(): Flow<Unit> = adapter.archiveClicks
     override fun blockClicks(): Flow<Unit> = adapter.blockClicks
     override fun deleteClicks(): Flow<Unit> = adapter.deleteClicks
@@ -156,6 +159,18 @@ class ConversationInfoController(
                 .setTitle(R.string.dialog_delete_title)
                 .setMessage(resources?.getQuantityString(R.plurals.dialog_delete_message, 1))
                 .setPositiveButton(R.string.button_delete) { _, _ -> confirmDeleteEvents.tryEmit(Unit) }
+                .setNegativeButton(R.string.button_cancel, null)
+                .show()
+    }
+
+    override fun showMoveToDialog(choices: List<Pair<String, String>>, current: String) {
+        AlertDialog.Builder(activity!!)
+                .setTitle(R.string.main_menu_move_to)
+                .setSingleChoiceItems(choices.map { it.second }.toTypedArray(),
+                        choices.indexOfFirst { it.first == current }) { dialog, which ->
+                    moveToEvents.tryEmit(choices[which].first)
+                    dialog.dismiss()
+                }
                 .setNegativeButton(R.string.button_cancel, null)
                 .show()
     }
