@@ -1,5 +1,14 @@
 [
   {
+    "versionCode": 2290,
+    "versionName": "2.14.0",
+    "added": [
+      "\"Move to…\" in a conversation's Details screen shows which inbox tab it's in and moves it to another"
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
     "versionCode": 2289,
     "versionName": "2.13.0",
     "added": [
