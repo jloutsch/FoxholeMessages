@@ -1,5 +1,20 @@
 [
   {
+    "versionCode": 2292,
+    "versionName": "2.15.0",
+    "added": [
+      "Search emoji by name when reacting with ＋: type a word like \"fire\" or \"heart eyes\", or browse by category with skin tones and recently used",
+      "A Select text button on the reaction row selects a message's whole text for copying"
+    ],
+    "improved": [
+      "Attaching a photo uses Android's photo picker, and the camera, contact and file pickers can remember your app choice instead of asking every time"
+    ],
+    "fixed": [
+      "A picture shared from a conversation back into Foxhole is attached instead of disappearing",
+      "\"What's new\" shows once on tablets and unfolded phones, not twice"
+    ]
+  },
+  {
     "versionCode": 2291,
     "versionName": "2.14.1",
     "added": [],
