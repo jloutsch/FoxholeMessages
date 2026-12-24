@@ -72,4 +72,21 @@ class ReactionTextTest {
         assertNull(ReactionText.firstEmoji("abc"))
         assertNull(ReactionText.firstEmoji(""))
     }
+
+    @Test
+    fun squaresThatDisplayAsEmojiAreEmoji() {
+        // Unicode files these under maths symbols, but they display as emoji with no marker (#218)
+        assertEquals("◾", ReactionText.firstEmoji("◾"))
+        assertEquals("◽", ReactionText.firstEmoji("◽"))
+        assertNull(ReactionText.firstEmoji("+"))
+        assertNull(ReactionText.firstEmoji("∑"))
+    }
+
+    @Test
+    fun subdivisionFlagsKeepTheirTags() {
+        // England, Scotland, Wales: a black flag followed by invisible tag letters (#218)
+        val england = "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F"
+        assertEquals(england, ReactionText.firstEmoji("$england ok"))
+        assertEquals("\uD83C\uDFF4", ReactionText.firstEmoji("\uD83C\uDFF4 ok"))
+    }
 }

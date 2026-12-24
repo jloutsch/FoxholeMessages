@@ -64,7 +64,8 @@ object ReactionText {
     }
 
     // One user-visible character: a code point plus anything that attaches to it (variation
-    // selector, skin tone, keycap, zero-width-joined parts, the second half of a flag). Done by
+    // selector, skin tone, keycap, zero-width-joined parts, the second half of a flag, the tag
+    // letters of England's, Scotland's and Wales's flags). Done by
     // hand rather than with BreakIterator, whose emoji handling differs between the JVM the tests
     // run on and Android.
     private fun clusterAt(s: String, start: Int): String {
@@ -77,7 +78,8 @@ object ReactionText {
         while (i < s.length) {
             val cp = s.codePointAt(i)
             when {
-                cp == 0xFE0F || cp == 0x20E3 || cp in 0x1F3FB..0x1F3FF || Character.getType(cp) == Character.NON_SPACING_MARK.toInt() ->
+                cp == 0xFE0F || cp == 0x20E3 || cp in 0x1F3FB..0x1F3FF || cp in 0xE0020..0xE007F ||
+                    Character.getType(cp) == Character.NON_SPACING_MARK.toInt() ->
                     i += Character.charCount(cp)
                 cp == 0x200D && i + 1 < s.length -> {
                     i += 1
@@ -94,6 +96,8 @@ object ReactionText {
     private fun isEmoji(cluster: String): Boolean {
         val first = cluster.codePointAt(0)
         return first >= 0x1F000 || Character.getType(first) == Character.OTHER_SYMBOL.toInt() ||
-            cluster.contains('️')
+            cluster.contains('️') ||
+            // ◽ ◾: maths symbols to Unicode, but drawn as emoji without the marker (#218)
+            first == 0x25FD || first == 0x25FE
     }
 }
