@@ -2010,6 +2010,9 @@ across all modules, XML and tests first. Link-preview code was deliberately kept
 
 ### Known gaps / open items
 
+- **Repo links point to the jloutsch fork** (`ExternalNavigator.REPO`: About's Source code, Changelog,
+  Contact and License, Rate, Invite; `ForkLinksTest`), where these builds are published. The Venmo
+  donation link stays Erik's. Anything sent upstream to Erik's repo needs these pointed back.
 - **Android Auto**: two texts appeared in the car but never in the app's
   own thread. Unreproduced, no log captured yet. If it recurs, the
   in-app file logger is the tool (long-press About in Settings).

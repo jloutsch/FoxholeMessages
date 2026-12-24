@@ -308,9 +308,9 @@
     <string name="theme_plus" translatable="false">Custom Color</string>
     <string name="theme_hex">HEX</string>
     <string name="theme_apply">Appliquer</string>
-    <string name="about_source" translatable="false">https://github.com/curly815/foxholemessages</string>
-    <string name="about_changelog" translatable="false">https://github.com/curly815/foxholemessages/releases</string>
-    <string name="about_contact" translatable="false">https://github.com/curly815/foxholemessages/issues</string>
+    <string name="about_source" translatable="false">https://github.com/jloutsch/FoxholeMessages</string>
+    <string name="about_changelog" translatable="false">https://github.com/jloutsch/FoxholeMessages/releases</string>
+    <string name="about_contact" translatable="false">https://github.com/jloutsch/FoxholeMessages/issues</string>
     <string name="about_license" translatable="false">GNU General Public License v3.0</string>
     <string name="changelog_title" translatable="false">New in Foxhole Messages</string>
     <string name="changelog_version" translatable="false">Version %s</string>

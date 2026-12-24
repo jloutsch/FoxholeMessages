@@ -43,12 +43,12 @@ class ExternalNavigator @Inject constructor(
     private val permissions: PermissionManager,
     private val notificationManager: NotificationManager
 ) : QkNavigator(context) {
-    fun showSourceCode() = openExternalActivity("https://github.com/curly815/foxholemessages")
+    fun showSourceCode() = openExternalActivity(REPO)
 
-    fun showChangelog() = openExternalActivity("https://github.com/curly815/foxholemessages/releases")
+    fun showChangelog() = openExternalActivity("$REPO/releases")
 
     fun showLicense() =
-        openExternalActivity("https://github.com/curly815/foxholemessages/blob/master/LICENSE")
+        openExternalActivity("$REPO/blob/master/LICENSE")
 
     fun makePhoneCall(address: String) {
         val action = if (permissions.hasCalling()) Intent.ACTION_CALL else Intent.ACTION_DIAL
@@ -66,7 +66,7 @@ class ExternalNavigator @Inject constructor(
     }
 
     fun showRating() {
-        val intent = Intent(Intent.ACTION_VIEW, "https://github.com/curly815/foxholemessages".toUri())
+        val intent = Intent(Intent.ACTION_VIEW, REPO.toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY
                     or Intent.FLAG_ACTIVITY_NEW_DOCUMENT
                     or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
@@ -74,17 +74,17 @@ class ExternalNavigator @Inject constructor(
         try {
             startActivityExternal(intent)
         } catch (_: ActivityNotFoundException) {
-            val url = "https://github.com/curly815/foxholemessages"
+            val url = REPO
             startActivityExternal(Intent(Intent.ACTION_VIEW, url.toUri()))
         }
     }
 
-    fun showSupport() = openExternalActivity("https://github.com/curly815/foxholemessages/issues")
+    fun showSupport() = openExternalActivity("$REPO/issues")
 
     fun showInvite() {
         Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, "https://github.com/curly815/foxholemessages/releases/latest")
+            .putExtra(Intent.EXTRA_TEXT, "$REPO/releases/latest")
             .let { Intent.createChooser(it, null) }
             .let(::startActivityExternal)
     }
@@ -174,4 +174,10 @@ class ExternalNavigator @Inject constructor(
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivityExternal(intent)
     }
+
+    companion object {
+        /** Where these builds are published: About's links, Rate and Invite go here (the Venmo link stays Erik's) */
+        const val REPO = "https://github.com/jloutsch/FoxholeMessages"
+    }
+
 }
