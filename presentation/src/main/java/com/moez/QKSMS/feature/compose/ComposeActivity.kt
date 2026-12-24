@@ -506,10 +506,16 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             anchor = request.anchor,
             alignEnd = request.alignEnd,
             showSave = part != null && partsList != null,
+            showSelectText = request.hasText,
             onEmoji = { emoji -> sendReaction(request.messageId, emoji) },
             onMore = { askForAnyEmoji(request.messageId) },
             // The part's own Save / Save all menu, which its long-press used to open directly
             onSave = { if (part != null && partsList != null) partsList.showContextMenuForChild(part) },
+            onSelectText = {
+                clearSelection()
+                // Clearing the selection redraws the rows, which would end a text selection started now
+                binding.messageList.post { messageAdapter.selectText(binding.messageList, request.messageId) }
+            },
         )
     }
 

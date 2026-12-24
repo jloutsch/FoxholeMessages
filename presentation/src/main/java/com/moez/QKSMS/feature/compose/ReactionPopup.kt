@@ -22,6 +22,8 @@ data class ReactionRequest(
     val messageId: Long, val anchor: View, val partsList: RecyclerView?, val part: View?,
     /** Your messages sit on the right, so the row lines up with the bubble's right edge */
     val alignEnd: Boolean,
+    /** The message has text to select: the row gets a Select text button (#213) */
+    val hasText: Boolean,
 )
 
 /** The row of reactions shown over a long-pressed message (fork issue #162). */
@@ -33,9 +35,13 @@ class ReactionPopup(private val context: Context) {
 
     /**
      * Shows the row above [anchor], or below it when there's no room above. [showSave] adds the ⤓
-     * button for attachments, whose long-press used to open the Save menu directly.
+     * button for attachments, whose long-press used to open the Save menu directly. [showSelectText]
+     * adds Select text, the findable way to what a double-tap on the text does (#213).
      */
-    fun show(anchor: View, alignEnd: Boolean, showSave: Boolean, onEmoji: (String) -> Unit, onMore: () -> Unit, onSave: () -> Unit) {
+    fun show(
+        anchor: View, alignEnd: Boolean, showSave: Boolean, showSelectText: Boolean,
+        onEmoji: (String) -> Unit, onMore: () -> Unit, onSave: () -> Unit, onSelectText: () -> Unit,
+    ) {
         dismiss()
         val binding = ReactionPopupBinding.inflate(LayoutInflater.from(context))
 
@@ -52,6 +58,9 @@ class ReactionPopup(private val context: Context) {
             })
         }
         binding.more.setOnClickListener { dismiss(); onMore() }
+        binding.selectTextDivider.visibility = if (showSelectText) View.VISIBLE else View.GONE
+        binding.selectText.visibility = if (showSelectText) View.VISIBLE else View.GONE
+        binding.selectText.setOnClickListener { dismiss(); onSelectText() }
         binding.saveDivider.visibility = if (showSave) View.VISIBLE else View.GONE
         binding.save.visibility = if (showSave) View.VISIBLE else View.GONE
         binding.save.setOnClickListener { dismiss(); onSave() }

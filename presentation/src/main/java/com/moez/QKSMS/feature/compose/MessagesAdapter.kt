@@ -36,6 +36,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.text.Layout
 import android.text.Spannable
 import android.text.SpannableString
@@ -51,6 +52,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.net.toUri
@@ -279,8 +281,24 @@ class MessagesAdapter @Inject constructor(
         row.isActivated = isSelected(message.id)
         val recipients = conversation?.recipients?.size ?: 1
         if (selectionSize == 1 && isSelected(message.id) && ReactionEligibility.canReact(message, recipients, sendAsGroup)) {
-            reactionRequests.tryEmit(ReactionRequest(message.id, anchor, partsList, part, alignEnd = message.isMe()))
+            reactionRequests.tryEmit(ReactionRequest(
+                message.id, anchor, partsList, part, alignEnd = message.isMe(),
+                hasText = message.getText(false).isNotBlank(),
+            ))
         }
+    }
+
+    /** Starts Android's text selection on [messageId]'s text, if its row is on screen (#213). */
+    fun selectText(list: RecyclerView, messageId: Long) {
+        val position = (0 until itemCount).firstOrNull { getItem(it)?.id == messageId } ?: return
+        val body = list.findViewHolderForAdapterPosition(position)?.itemView?.findViewById<TextView>(R.id.body) ?: return
+        // The whole text, ready to narrow down. The accessibility action is how TextView starts a
+        // selection with its handles and Copy toolbar from code; a long-press from code (what
+        // double-tap uses) waits for a finger to lift before showing them.
+        body.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply {
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, body.text.length)
+        })
     }
 
     /** When the thread was opened (elapsedRealtime), for the "first shown" log; 0 = don't log. */

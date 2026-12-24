@@ -158,6 +158,7 @@
     <string name="reaction_more_hint">Emoji</string>
     <string name="reaction_not_emoji">That isn\'t an emoji</string>
     <string name="reaction_save">Save</string>
+    <string name="reaction_select_text">Select text</string>
     <string name="reactions_you">You</string>
     <string name="compose_details_type">Type: %s</string>
     <string name="compose_details_from">From: %s</string>

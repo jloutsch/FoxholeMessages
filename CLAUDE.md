@@ -1559,7 +1559,12 @@ Long-press a message, its text or an attachment → a row of ❤️ 👍 👎 �
 the bubble's side; on an attachment the row also has ⤓ Save, which opens the part's Save menu.
 **Double-tap the text to select text** (long-press used to do that until 2.11.0). Android doesn't do
 this by itself for selectable text: `MessagesAdapter` watches for the double-tap and asks the text
-for a long-press, which its long-press listener then leaves to Android's word selection. Tapping sends the iPhone text form (`ReactionText`: `Loved “…”`,
+for a long-press, which its long-press listener then leaves to Android's word selection. Since #213 the
+row also has a **Select text** button (messages with text only), which selects the whole text with
+Android's handles and Copy toolbar (`MessagesAdapter.selectText`, through the accessibility
+`ACTION_SET_SELECTION`: a long-press from code enters drag mode and shows nothing until a finger lifts).
+On the emulator, `uiautomator dump` while the row or a selection is showing made the app stop
+responding; screenshots don't. Tapping an emoji sends the iPhone text form (`ReactionText`: `Loved “…”`,
 `Reacted 🎉 to “…”`, `Loved an image`; quotes over 100 characters cut to 99 + `…`) through
 `SendReaction`, with no signature and no send delay. Design and plan: `docs/superpowers/`.
 
