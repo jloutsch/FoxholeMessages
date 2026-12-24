@@ -218,6 +218,11 @@ class SettingsPresenter @Inject constructor(
 
                         R.id.sync -> syncMessages.execute(Unit)
 
+                        R.id.showTips -> {
+                            prefs.tipsSeen.set(emptySet())
+                            context.makeToast(R.string.settings_show_tips_done)
+                        }
+
                         R.id.about -> view.showAbout()
 
                         R.id.support -> externalNavigator.showVenmoDonation()

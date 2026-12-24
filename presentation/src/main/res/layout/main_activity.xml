@@ -140,7 +140,22 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="?android:attr/divider"
-            app:layout_constraintBottom_toTopOf="@id/snackbar" />
+            app:layout_constraintBottom_toTopOf="@id/tip" />
+
+        <!-- One-time tip above the permission hint (#223) -->
+        <include
+            android:id="@+id/tip"
+            layout="@layout/tip_card"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/snackbar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
         <ViewStub
             android:id="@+id/snackbar"

@@ -79,6 +79,8 @@ import dev.octoshrimpy.quik.feature.conversations.displayName
 import dev.octoshrimpy.quik.feature.conversations.moveToChoices
 import dev.octoshrimpy.quik.manager.ChangelogManager
 import dev.octoshrimpy.quik.repository.SyncRepository
+import dev.octoshrimpy.quik.util.FeatureTip
+import dev.octoshrimpy.quik.util.FeatureTips
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -315,6 +317,37 @@ class MainActivity : QkThemedActivity(), MainView {
         onNewIntentIntent.tryEmit(intent)
     }
 
+    // One-time inbox tips (#223): the tabs, then on a later visit the swipes. The permission hint always comes first.
+    private var tipState: MainState? = null
+
+    private fun renderTip(state: MainState) {
+        tipState = state
+        val swipeRight = prefs.swipeRight.get()
+        val swipeLeft = prefs.swipeLeft.get()
+        val tip = FeatureTips.forInbox(
+            seen = prefs.tipsSeen.get(),
+            onInbox = state.page is Inbox,
+            hintShowing = !state.defaultSms || !state.smsPermission || !state.contactPermission ||
+                    !state.notificationPermission,
+            selecting = (state.page as? Inbox)?.selected?.let { it > 0 } == true,
+            closedThisVisit = viewModel.tipClosedThisVisit,
+            swipeRight = swipeRight,
+            swipeLeft = swipeLeft,
+        )
+        binding.tip.root.isVisible = tip != null
+        if (tip == null) return
+        binding.tip.tipMessage.text = when (tip) {
+            FeatureTip.INBOX_SWIPES -> TipText.swipes(this, swipeRight, swipeLeft)
+            else -> getString(R.string.tip_message_tabs)
+        }
+        binding.tip.tipDismiss.setOnClickListener {
+            // Saved before hiding, so a recreated inbox can't show it again
+            prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
+            viewModel.tipClosedThisVisit = true
+            binding.tip.root.isVisible = false
+        }
+    }
+
     override fun render(state: MainState) {
         if (state.hasError) {
             finish()
@@ -471,6 +504,8 @@ class MainActivity : QkThemedActivity(), MainView {
             }
         }
 
+        renderTip(state)
+
         when {
             !state.defaultSms -> {
                 snackbarBinding.snackbarTitle.setText(R.string.main_default_sms_title)
@@ -498,8 +533,11 @@ class MainActivity : QkThemedActivity(), MainView {
         }
     }
 
-    override fun onResume() =
-        super.onResume().also { activityResumedIntent.tryEmit(true) }
+    override fun onResume() = super.onResume().also {
+        activityResumedIntent.tryEmit(true)
+        // Settings → Show tips again changes no state, so redraw the tip on the way back
+        tipState?.let(::renderTip)
+    }
 
     override fun onPause() =
         super.onPause().also { activityResumedIntent.tryEmit(false) }

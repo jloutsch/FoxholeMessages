@@ -162,6 +162,14 @@
     <string name="tip_title">Tip</string>
     <string name="tip_dismiss">Got it</string>
     <string name="tip_message_long_press">Long-press a message to react, select text or save it.</string>
+    <string name="tip_message_tabs">Messages are sorted into tabs. To move a conversation, long-press it, then tap Move to.</string>
+    <string name="tip_message_swipes_both">Swipe a conversation right to %1$s, or left to %2$s.</string>
+    <string name="tip_message_swipes_same">Swipe a conversation left or right to %1$s.</string>
+    <string name="tip_message_swipes_right">Swipe a conversation right to %1$s.</string>
+    <string name="tip_message_swipes_left">Swipe a conversation left to %1$s.</string>
+    <string name="settings_show_tips_title">Show tips again</string>
+    <string name="settings_show_tips_summary">See the one-time tips again</string>
+    <string name="settings_show_tips_done">Tips will show again</string>
     <string name="reactions_you">You</string>
     <string name="compose_details_type">Type: %s</string>
     <string name="compose_details_from">From: %s</string>
