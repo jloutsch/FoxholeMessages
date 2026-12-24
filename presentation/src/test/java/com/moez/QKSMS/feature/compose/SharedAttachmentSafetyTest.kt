@@ -4,7 +4,10 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
 import com.moez.QKSMS.contentproviders.MmsPartProvider
+import dev.octoshrimpy.quik.common.util.SharedLinks
+import dev.octoshrimpy.quik.common.util.mayAttachFromShare
 import dev.octoshrimpy.quik.extensions.isSafeToAttachFromOtherApp
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,5 +58,43 @@ class SharedAttachmentSafetyTest {
         // The name comes from whoever sent the MMS; "1234/x.pdf" used to make the link serve part 1234
         val uri = MmsPartProvider().getUriForMmsPartId(context, 5, "1234/report.pdf")
         assertEquals(listOf("part", "5", "1234/report.pdf"), uri.pathSegments)
+    }
+
+    @After
+    fun forgetSharedLinks() = SharedLinks.clear()
+
+    private fun shareBack(uri: Uri, now: Long) = uri.mayAttachFromShare(context, now)
+
+    @Test
+    fun aPictureThisAppSharedCanComeBackThroughTheShareSheet() {
+        // #215: Share → Foxhole Messages arrives as an outside share
+        val shared = MmsPartProvider().getUriForMmsPartId(context, 5, "photo.jpg")
+        SharedLinks.remember(shared, now = 1_000)
+        assertTrue(shareBack(shared, now = 2_000))
+    }
+
+    @Test
+    fun onlyTheExactLinkThisAppSharedIsLetBackIn() {
+        SharedLinks.remember(MmsPartProvider().getUriForMmsPartId(context, 5, "photo.jpg"), now = 1_000)
+        // Another part of the same provider, the same part under a different name, or a user prefix
+        assertFalse(shareBack(MmsPartProvider().getUriForMmsPartId(context, 6, "photo.jpg"), now = 2_000))
+        assertFalse(shareBack(MmsPartProvider().getUriForMmsPartId(context, 5, "other.jpg"), now = 2_000))
+        assertFalse(shareBack(Uri.parse("content://0@${context.packageName}.mmspart/part/5/photo.jpg"), now = 2_000))
+        assertFalse(shareBack(Uri.parse("content://mms/part/5"), now = 2_000))
+        assertFalse(shareBack(Uri.parse("content://sms/1"), now = 2_000))
+    }
+
+    @Test
+    fun aSharedLinkExpires() {
+        val shared = MmsPartProvider().getUriForMmsPartId(context, 5, "photo.jpg")
+        SharedLinks.remember(shared, now = 1_000)
+        assertTrue(shareBack(shared, now = 1_000 + SharedLinks.VALID_MS))
+        assertFalse(shareBack(shared, now = 1_001 + SharedLinks.VALID_MS))
+    }
+
+    @Test
+    fun nothingIsLetInBeforeAnythingIsShared() {
+        assertFalse(shareBack(MmsPartProvider().getUriForMmsPartId(context, 5, "photo.jpg"), now = 1_000))
+        assertTrue(shareBack(Uri.parse("content://com.example.files/shared/photo.jpg"), now = 1_000))
     }
 }

@@ -1965,6 +1965,11 @@ Fixed in the same pass:
   "Attach any file" launch their intents without `createChooser`, so Android can remember the app;
   a chooser never offers Always / Just once. Picker links are read when the message is sent (the
   parts are copied then), so no persistable grant is taken.
+- **Sharing a picture back into the app (#215):** Share hands out this app's own `.mmspart` link, which
+  comes back as an outside share and was refused. `Navigator.shareFile` now records each link it shares
+  (`SharedLinks`, in memory, 10 minutes), and Compose accepts exactly those (`mayAttachFromShare`); any
+  other link to this app's providers is still refused. A refused attachment shows "Couldn't attach N
+  item(s). Use Forward instead." instead of disappearing (Android shows at most two toast lines).
 - **Failed MMS downloads retry** after 1, 10 and 60 minutes once online (`MmsDownloadRetryWorker`).
   Not device-verified: needs a real failed picture download.
 - **Scheduled messages**: overdue ones are sent once (no alarm), and exact alarms fall back to

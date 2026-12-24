@@ -19,6 +19,9 @@
 package dev.octoshrimpy.quik.feature.compose
 
 import dev.octoshrimpy.quik.common.util.InternalIntent
+import dev.octoshrimpy.quik.common.util.mayAttachFromShare
+import android.widget.Toast
+import dev.octoshrimpy.quik.R
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -26,7 +29,6 @@ import androidx.lifecycle.ViewModel
 import dagger.Module
 import dagger.Provides
 import dagger.multibindings.IntoMap
-import dev.octoshrimpy.quik.extensions.isSafeToAttachFromOtherApp
 import dev.octoshrimpy.quik.injection.ViewModelKey
 import dev.octoshrimpy.quik.model.Attachment
 import timber.log.Timber
@@ -109,9 +111,14 @@ class ComposeActivityModule {
                 IntentCompat.getParcelableArrayListExtra(activity.intent, Intent.EXTRA_STREAM, Uri::class.java)?.run(uris::addAll)
             }
         }
-        // Our own links point at this app's data by design; only outside shares are checked.
-        val (safe, refused) = if (internal) uris to emptyList() else uris.partition { it.isSafeToAttachFromOtherApp(activity) }
-        if (refused.isNotEmpty()) Timber.w("Refused ${refused.size} shared attachment(s) pointing at this app's private data or other conversations")
+        // Our own links point at this app's data by design; only outside shares are checked. A link
+        // this app shared a moment ago comes back as an outside share when the user picks this app
+        // in the share sheet, so the links it shared itself are let through too (#215).
+        val (safe, refused) = if (internal) uris to emptyList() else uris.partition { it.mayAttachFromShare(activity) }
+        if (refused.isNotEmpty()) {
+            Timber.w("Refused ${refused.size} shared attachment(s) pointing at this app's private data or other conversations")
+            Toast.makeText(activity, activity.resources.getQuantityString(R.plurals.compose_attachments_refused, refused.size, refused.size), Toast.LENGTH_LONG).show()
+        }
         return safe.map { Attachment(activity, it) }
     }
 

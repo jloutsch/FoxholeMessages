@@ -173,6 +173,10 @@
     <string name="compose_audio_message_cd">Record an audio message</string>
     <string name="compose_camera_cd">Take a photo</string>
     <string name="compose_no_app_toast">No app on this phone can do that</string>
+    <plurals name="compose_attachments_refused">
+        <item quantity="one">Couldn\'t attach %d item. Use Forward instead.</item>
+        <item quantity="other">Couldn\'t attach %d items. Use Forward instead.</item>
+    </plurals>
     <string name="compose_schedule_cd">Schedule message</string>
     <string name="compose_schedule_cancel_cd">Cancel schedule message</string>
     <string name="compose_contact_cd">Attach a contact</string>
