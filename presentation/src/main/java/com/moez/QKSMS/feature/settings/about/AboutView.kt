@@ -20,10 +20,16 @@ package dev.octoshrimpy.quik.feature.settings.about
 
 import dev.octoshrimpy.quik.common.base.QkView
 import dev.octoshrimpy.quik.common.widget.PreferenceView
+import dev.octoshrimpy.quik.manager.ChangelogManager
 import kotlinx.coroutines.flow.Flow
 
 interface AboutView : QkView<Unit> {
 
     fun preferenceClicks(): Flow<PreferenceView>
+
+    /** "More" in the What's new box */
+    val changelogMoreIntent: Flow<Unit>
+
+    fun showChangelog(changelog: ChangelogManager.CumulativeChangelog)
 
 }

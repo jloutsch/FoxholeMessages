@@ -18,16 +18,17 @@
  */
 package dev.octoshrimpy.quik.feature.changelog
 
+import android.app.Activity
 import dev.octoshrimpy.quik.common.util.extensions.events
 import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import dev.octoshrimpy.quik.BuildConfig
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.databinding.ChangelogDialogBinding
-import dev.octoshrimpy.quik.feature.main.MainActivity
 import dev.octoshrimpy.quik.manager.ChangelogManager
 
-class ChangelogDialog(activity: MainActivity) {
+/** "What's new": shown after an update (inbox) and from Settings → About. */
+class ChangelogDialog(activity: Activity) {
 
     val moreClicks = events<Unit>()
 
@@ -56,5 +57,7 @@ class ChangelogDialog(activity: MainActivity) {
         adapter.setChangelog(changelog)
         dialog.show()
     }
+
+    fun dismiss() = dialog.dismiss()
 
 }

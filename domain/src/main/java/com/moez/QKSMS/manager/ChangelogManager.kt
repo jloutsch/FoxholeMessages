@@ -34,6 +34,9 @@ interface ChangelogManager {
 
     suspend fun getChangelog(): CumulativeChangelog
 
+    /** This version's changes only, for reopening "What's new" from About */
+    suspend fun getLatestChangelog(): CumulativeChangelog
+
     fun markChangelogSeen()
 
 }

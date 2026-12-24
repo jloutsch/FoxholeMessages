@@ -38,27 +38,22 @@ class ChangelogManagerImpl @Inject constructor(
 
     override fun didUpdate(): Boolean = prefs.changelogVersion.get() != context.versionCode
 
-    override suspend fun getChangelog(): ChangelogManager.CumulativeChangelog {
+    override suspend fun getChangelog(): ChangelogManager.CumulativeChangelog =
+        changes(prefs.changelogVersion.get().inc()..context.versionCode)
+
+    override suspend fun getLatestChangelog(): ChangelogManager.CumulativeChangelog =
+        changes(context.versionCode..context.versionCode)
+
+    private suspend fun changes(versions: IntRange): ChangelogManager.CumulativeChangelog {
         val listType = Types.newParameterizedType(List::class.java, Changeset::class.java)
         val adapter = moshi.adapter<List<Changeset>>(listType)
 
         return withContext(Dispatchers.IO) {
             try {
-                val changelogs = context.assets.open("changelog.json").bufferedReader().use { it.readText() }
+                val changesets = context.assets.open("changelog.json").bufferedReader().use { it.readText() }
                         .let(adapter::fromJson)
                         .orEmpty()
-                        .sortedBy { changelog -> changelog.versionCode }
-                        .filter { changelog ->
-                            changelog.versionCode in prefs.changelogVersion.get().inc()..context.versionCode
-                        }
-
-                ChangelogManager.CumulativeChangelog(
-                        added = changelogs.fold(listOf()) { acc, changelog -> acc + changelog.added.orEmpty()},
-                        improved = changelogs.fold(listOf()) { acc, changelog -> acc + changelog.improved.orEmpty()},
-                        removed = changelogs.fold(listOf()) { acc, changelog -> acc + changelog.removed.orEmpty()},
-                        fixed = changelogs.fold(listOf()) { acc, changelog -> acc + changelog.fixed.orEmpty()}
-                )
-
+                combine(changesets, versions)
             } catch (e: Exception) {
                 Timber.e(e, "Error parsing changelog JSON")
                 ChangelogManager.CumulativeChangelog(emptyList(), emptyList(), emptyList(), emptyList())
@@ -79,5 +74,18 @@ class ChangelogManagerImpl @Inject constructor(
         @Json(name = "versionName") val versionName: String,
         @Json(name = "versionCode") val versionCode: Int
     )
+
+    companion object {
+        /** The changes of every version in [versions], oldest first. */
+        fun combine(changesets: List<Changeset>, versions: IntRange): ChangelogManager.CumulativeChangelog {
+            val included = changesets.sortedBy { it.versionCode }.filter { it.versionCode in versions }
+            return ChangelogManager.CumulativeChangelog(
+                    added = included.flatMap { it.added.orEmpty() },
+                    improved = included.flatMap { it.improved.orEmpty() },
+                    removed = included.flatMap { it.removed.orEmpty() },
+                    fixed = included.flatMap { it.fixed.orEmpty() }
+            )
+        }
+    }
 
 }
