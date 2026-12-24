@@ -42,7 +42,7 @@
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/reaction_select_text"
         android:padding="10dp"
-        android:src="@drawable/ic_select_all_black_24dp"
+        android:src="@drawable/ic_text_select_24dp"
         app:tint="?attr/colorOnSurfaceVariant" />
 
     <View
