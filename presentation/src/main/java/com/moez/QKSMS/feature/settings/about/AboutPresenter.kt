@@ -22,9 +22,12 @@ import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.base.QkPresenter
 import dev.octoshrimpy.quik.common.util.extensions.collectIn
+import dev.octoshrimpy.quik.manager.ChangelogManager
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class AboutPresenter @Inject constructor(
+    private val changelogManager: ChangelogManager,
     private val externalNavigator: ExternalNavigator
 ) : QkPresenter<AboutView, Unit>(Unit) {
 
@@ -35,6 +38,8 @@ class AboutPresenter @Inject constructor(
             when (preference.id) {
                 R.id.source -> externalNavigator.showSourceCode()
 
+                R.id.whatsNew -> presenterScope.launch { view.showChangelog(changelogManager.getLatestChangelog()) }
+
                 R.id.changelog -> externalNavigator.showChangelog()
 
                 R.id.contact -> externalNavigator.showSupport()
@@ -42,6 +47,7 @@ class AboutPresenter @Inject constructor(
                 R.id.license -> externalNavigator.showLicense()
             }
         }
+        view.changelogMoreIntent.collectIn(view.bindScope) { externalNavigator.showChangelog() }
     }
 
 }

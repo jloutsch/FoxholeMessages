@@ -25,9 +25,13 @@ import dev.octoshrimpy.quik.BuildConfig
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.base.QkController
 import dev.octoshrimpy.quik.common.util.extensions.clicks
+import dev.octoshrimpy.quik.common.util.extensions.collectIn
+import dev.octoshrimpy.quik.common.util.extensions.events
 import dev.octoshrimpy.quik.common.widget.PreferenceView
 import dev.octoshrimpy.quik.databinding.AboutControllerBinding
+import dev.octoshrimpy.quik.feature.changelog.ChangelogDialog
 import dev.octoshrimpy.quik.injection.appComponent
+import dev.octoshrimpy.quik.manager.ChangelogManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -44,8 +48,27 @@ class AboutController : QkController<AboutControllerBinding, AboutView, Unit, Ab
         appComponent.inject(this)
     }
 
+    private var changelogDialog: ChangelogDialog? = null
+
+    override val changelogMoreIntent = events<Unit>()
+
     override fun onViewCreated() {
         binding.version.summary = BuildConfig.VERSION_NAME
+    }
+
+    override fun showChangelog(changelog: ChangelogManager.CumulativeChangelog) {
+        val activity = activity ?: return
+        val dialog = changelogDialog ?: ChangelogDialog(activity).also { dialog ->
+            changelogDialog = dialog
+            dialog.moreClicks.collectIn(bindScope) { changelogMoreIntent.tryEmit(Unit) }
+        }
+        dialog.show(changelog)
+    }
+
+    override fun onDestroyView(view: View) {
+        changelogDialog?.dismiss()
+        changelogDialog = null
+        super.onDestroyView(view)
     }
 
     override fun onAttach(view: View) {

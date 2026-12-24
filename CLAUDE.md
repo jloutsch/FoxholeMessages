@@ -1742,7 +1742,8 @@ unchanged. Design and plan: `docs/superpowers/`.
   once per launch must be guarded in the view model, not by a saved setting that's written later.
   "What's new" showed twice until #212 (the second box empty, as the first had already marked it seen);
   it now loads once (`changelogChecked`) and stays pending until its box is closed, so a recreated
-  inbox shows it again. Folding doesn't recreate the inbox; a system font size change does.
+  inbox shows it again. Settings → About → **What's new** reopens the box for the current version
+  any time (`ChangelogManager.getLatestChangelog`); the Changelog row below it links to the releases page. Folding doesn't recreate the inbox; a system font size change does.
 - **Accepted behaviour:**
   - A notification tap opens the conversation full width over the inbox, because the notification's
     `TaskStackBuilder` rebuilds the task (Main + Compose). Back then shows the split. Left as is.
