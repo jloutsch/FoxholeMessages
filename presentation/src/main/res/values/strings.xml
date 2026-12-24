@@ -159,6 +159,9 @@
     <string name="reaction_no_results">No emoji found</string>
     <string name="reaction_save">Save</string>
     <string name="reaction_select_text">Select text</string>
+    <string name="tip_title">Tip</string>
+    <string name="tip_dismiss">Got it</string>
+    <string name="tip_message_long_press">Long-press a message to react, select text or save it.</string>
     <string name="reactions_you">You</string>
     <string name="compose_details_type">Type: %s</string>
     <string name="compose_details_from">From: %s</string>

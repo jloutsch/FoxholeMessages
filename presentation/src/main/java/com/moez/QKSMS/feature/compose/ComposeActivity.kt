@@ -100,6 +100,7 @@ import dev.octoshrimpy.quik.feature.contacts.ContactsActivity
 import dev.octoshrimpy.quik.model.Attachment
 import dev.octoshrimpy.quik.model.MmsPart
 import dev.octoshrimpy.quik.model.Recipient
+import dev.octoshrimpy.quik.util.FeatureTips
 import dev.octoshrimpy.quik.util.tryOrNull
 import dev.octoshrimpy.quik.databinding.ComposeActivityBinding
 import java.text.SimpleDateFormat
@@ -571,6 +572,25 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         finish()
     }
 
+    // One-time tip above the message box (#223). Reads one preference; cheap enough for every render.
+    private fun renderTip(state: ComposeState) {
+        val tip = FeatureTips.forConversation(
+            seen = prefs.tipsSeen.get(),
+            hasMessages = state.messages?.second?.isNotEmpty() == true,
+            editing = state.editingMode,
+            selecting = state.selectedMessages > 0,
+            inBubble = this is BubbleActivity,
+        )
+        binding.tip.root.isVisible = tip != null
+        if (tip == null) return
+        binding.tip.tipMessage.setText(R.string.tip_message_long_press)
+        binding.tip.tipDismiss.setOnClickListener {
+            // Saved before hiding, so a rotation or recreated screen can't show it again
+            prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
+            binding.tip.root.isVisible = false
+        }
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
             threadGone()
@@ -578,6 +598,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         }
 
         threadId.value = state.threadId
+        renderTip(state)
 
         title = when {
             state.selectedMessages > 0 -> getString(R.string.compose_title_selected, state.selectedMessages)
