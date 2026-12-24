@@ -1,5 +1,17 @@
 [
   {
+    "versionCode": 2293,
+    "versionName": "2.16.0",
+    "added": [
+      "Settings → About → What's new shows this box again any time"
+    ],
+    "improved": [
+      "The Select text button has a clearer icon, and a long-press names it",
+      "About, Rate and Invite link to the GitHub fork these builds come from"
+    ],
+    "fixed": []
+  },
+  {
     "versionCode": 2292,
     "versionName": "2.15.0",
     "added": [
