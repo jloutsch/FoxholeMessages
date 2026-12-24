@@ -23,6 +23,8 @@ package dev.octoshrimpy.quik.feature.compose
 import androidx.window.embedding.ActivityEmbeddingController
 import dev.octoshrimpy.quik.feature.main.MainActivity
 import dev.octoshrimpy.quik.feature.twopane.ShownInbox
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
@@ -113,6 +115,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
 import androidx.emoji2.text.EmojiCompat
 import dev.octoshrimpy.quik.feature.extensions.redrawWhenEmojiLoads
+import timber.log.Timber
 
 open class ComposeActivity : QkThemedActivity(), ComposeView {
 
@@ -212,6 +215,12 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             ?.mapNotNull { i -> data.clipData?.getItemAt(i)?.uri }
             ?.forEach { attachAnyFileSelectedIntent.tryEmit(it) }
             ?: data?.data?.let { attachAnyFileSelectedIntent.tryEmit(it) }
+    }
+
+    // Android's photo picker (#214): opens straight away, with no "which app?" question and no
+    // storage permission. Where it's missing, AndroidX opens the system file picker instead.
+    private val pickPhotosLauncher = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+        uris.forEach { attachAnyFileSelectedIntent.tryEmit(it) }
     }
 
     private val attachContactLauncher = launcherForResult { data ->
@@ -830,7 +839,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         val intent = Intent(Intent.ACTION_PICK)
             .setType(ContactsContract.Contacts.CONTENT_TYPE)
 
-        attachContactLauncher.launch(Intent.createChooser(intent, null))
+        launchOrToast(attachContactLauncher, intent)
     }
 
     override fun showContacts(sharing: Boolean, chips: List<Recipient>) {
@@ -888,10 +897,14 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
 
         val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
             .putExtra(MediaStore.EXTRA_OUTPUT, cameraDestination)
-        takePhotoLauncher.launch(Intent.createChooser(intent, null))
+        launchOrToast(takePhotoLauncher, intent)
     }
 
     override fun requestGallery(mimeType: String) {
+        if (mimeType == "image/*") {
+            pickPhotosLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            return
+        }
         // PICK with "*/*" isn't a file request: on Android 17 only the system contacts picker
         // answers it, so "Attach any file" opened that and closed. GET_CONTENT is the file one.
         val intent = (if (mimeType == "*/*") Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -901,7 +914,17 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             .putExtra(Intent.EXTRA_LOCAL_ONLY, false)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .setType(mimeType)
-        attachFileLauncher.launch(Intent.createChooser(intent, null))
+        launchOrToast(attachFileLauncher, intent)
+    }
+
+    // Launched without a chooser (#214), so Android offers Always / Just once and remembers the app
+    private fun launchOrToast(launcher: ActivityResultLauncher<Intent>, intent: Intent) {
+        try {
+            launcher.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Timber.w(e, "No app for ${intent.action}")
+            Toast.makeText(this, R.string.compose_no_app_toast, Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun setDraft(draft: String) {
