@@ -580,6 +580,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
             editing = state.editingMode,
             selecting = state.selectedMessages > 0,
             inBubble = this is BubbleActivity,
+            canReply = state.validRecipientNumbers > 0,
         )
         binding.tip.root.isVisible = tip != null
         if (tip == null) return

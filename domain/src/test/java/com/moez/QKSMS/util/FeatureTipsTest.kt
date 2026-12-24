@@ -11,8 +11,8 @@ class FeatureTipsTest {
 
     private fun conversation(
         seen: Set<String> = emptySet(), hasMessages: Boolean = true, editing: Boolean = false,
-        selecting: Boolean = false, inBubble: Boolean = false,
-    ) = FeatureTips.forConversation(seen, hasMessages, editing, selecting, inBubble)
+        selecting: Boolean = false, inBubble: Boolean = false, canReply: Boolean = true,
+    ) = FeatureTips.forConversation(seen, hasMessages, editing, selecting, inBubble, canReply)
 
     private fun inbox(
         seen: Set<String> = emptySet(), onInbox: Boolean = true, hintShowing: Boolean = false,
@@ -34,6 +34,12 @@ class FeatureTipsTest {
         assertNull(conversation(editing = true))
         assertNull(conversation(selecting = true))
         assertNull(conversation(inBubble = true))
+    }
+
+    // No-reply senders: the message box is hidden, and the card would cover "no valid recipients"
+    @Test
+    fun noConversationTipWhenTheThreadCantBeRepliedTo() {
+        assertNull(conversation(canReply = false))
     }
 
     @Test

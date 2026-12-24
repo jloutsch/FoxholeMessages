@@ -12,8 +12,11 @@ enum class FeatureTip(val id: String) {
 /** Which tip a screen shows, if any: each once, one at a time. */
 object FeatureTips {
 
-    fun forConversation(seen: Set<String>, hasMessages: Boolean, editing: Boolean, selecting: Boolean, inBubble: Boolean): FeatureTip? =
-        FeatureTip.MESSAGE_LONG_PRESS.takeIf { it.id !in seen && hasMessages && !editing && !selecting && !inBubble }
+    /** [canReply] is false for no-reply senders, where the message box is hidden and the card would cover its notice. */
+    fun forConversation(
+        seen: Set<String>, hasMessages: Boolean, editing: Boolean, selecting: Boolean, inBubble: Boolean, canReply: Boolean,
+    ): FeatureTip? = FeatureTip.MESSAGE_LONG_PRESS
+        .takeIf { it.id !in seen && hasMessages && !editing && !selecting && !inBubble && canReply }
 
     /**
      * The tabs tip first; the swipe tip on a later visit ([closedThisVisit] is true once a tip was closed on this

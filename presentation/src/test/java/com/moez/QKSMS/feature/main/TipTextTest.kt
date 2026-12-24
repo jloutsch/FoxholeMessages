@@ -6,6 +6,8 @@ import dev.octoshrimpy.quik.util.Preferences.Companion.SWIPE_ACTION_ARCHIVE
 import dev.octoshrimpy.quik.util.Preferences.Companion.SWIPE_ACTION_DELETE
 import dev.octoshrimpy.quik.util.Preferences.Companion.SWIPE_ACTION_NONE
 import dev.octoshrimpy.quik.util.Preferences.Companion.SWIPE_ACTION_READ
+import dev.octoshrimpy.quik.util.Preferences.Companion.SWIPE_ACTION_SPEAK
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,5 +42,12 @@ class TipTextTest {
     fun oneSide() {
         assertEquals("Swipe a conversation left to mark read.", TipText.swipes(context, SWIPE_ACTION_NONE, SWIPE_ACTION_READ))
         assertEquals("Swipe a conversation right to archive.", TipText.swipes(context, SWIPE_ACTION_ARCHIVE, SWIPE_ACTION_NONE))
+    }
+
+    // 39 translations list only 7 actions (no Speak): no tip rather than a crash on every inbox open
+    @Test
+    @Config(qualifiers = "de")
+    fun noTipWhenTheActionHasNoLabelInThisLanguage() {
+        assertNull(TipText.swipes(context, SWIPE_ACTION_SPEAK, SWIPE_ACTION_NONE))
     }
 }

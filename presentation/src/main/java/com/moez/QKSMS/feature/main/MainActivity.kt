@@ -334,12 +334,14 @@ class MainActivity : QkThemedActivity(), MainView {
             swipeRight = swipeRight,
             swipeLeft = swipeLeft,
         )
-        binding.tip.root.isVisible = tip != null
-        if (tip == null) return
-        binding.tip.tipMessage.text = when (tip) {
+        val text = when (tip) {
+            null -> null
             FeatureTip.INBOX_SWIPES -> TipText.swipes(this, swipeRight, swipeLeft)
             else -> getString(R.string.tip_message_tabs)
         }
+        binding.tip.root.isVisible = text != null
+        if (tip == null || text == null) return
+        binding.tip.tipMessage.text = text
         binding.tip.tipDismiss.setOnClickListener {
             // Saved before hiding, so a recreated inbox can't show it again
             prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
