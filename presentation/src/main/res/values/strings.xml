@@ -503,9 +503,9 @@
     <string name="theme_hex">HEX</string>
     <string name="theme_apply">Apply</string>
 
-    <string name="about_source" translatable="false">https://github.com/curly815/foxholemessages</string>
-    <string name="about_changelog" translatable="false">https://github.com/curly815/foxholemessages/releases</string>
-    <string name="about_contact" translatable="false">https://github.com/curly815/foxholemessages/issues</string>
+    <string name="about_source" translatable="false">https://github.com/jloutsch/FoxholeMessages</string>
+    <string name="about_changelog" translatable="false">https://github.com/jloutsch/FoxholeMessages/releases</string>
+    <string name="about_contact" translatable="false">https://github.com/jloutsch/FoxholeMessages/issues</string>
     <string name="about_support" translatable="false">All features are free — donate via Venmo if you\'d like to support development. Tap here</string>
     <string name="about_license" translatable="false">GNU General Public License v3.0</string>
 
