@@ -1,0 +1,11 @@
+<!-- A "T" with a shorter text cursor beside it, for the reaction row's Select text button (#213) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0">
+    <!-- T, 16 high -->
+    <path android:fillColor="#FF000000" android:pathData="M2,4h11v2.4h-4.3v13.6h-2.4v-13.6h-4.3z" />
+    <!-- cursor (I-beam), 11 high, on the T's baseline -->
+    <path android:fillColor="#FF000000" android:pathData="M15.5,9h5v1.4h-1.8v8.2h1.8v1.4h-5v-1.4h1.8v-8.2h-1.8z" />
+</vector>

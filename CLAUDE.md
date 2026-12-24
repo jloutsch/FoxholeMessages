@@ -1560,7 +1560,8 @@ the bubble's side; on an attachment the row also has ⤓ Save, which opens the p
 **Double-tap the text to select text** (long-press used to do that until 2.11.0). Android doesn't do
 this by itself for selectable text: `MessagesAdapter` watches for the double-tap and asks the text
 for a long-press, which its long-press listener then leaves to Android's word selection. Since #213 the
-row also has a **Select text** button (messages with text only), which selects the whole text with
+row also has a **Select text** button (messages with text only; icon: a T with a short cursor, long-press for a
+"Select text" tooltip — the word "Select" didn't fit the row and would be cut off in longer languages), which selects the whole text with
 Android's handles and Copy toolbar (`MessagesAdapter.selectText`, through the accessibility
 `ACTION_SET_SELECTION`: a long-press from code enters drag mode and shows nothing until a finger lifts).
 On the emulator, `uiautomator dump` while the row or a selection is showing made the app stop
@@ -1578,6 +1579,7 @@ Emoji 15.0 list and CLDR 43 (what `emoji2-bundled` 1.4.0 draws); rerun it with n
 emoji2 is upgraded. Other languages: add `search-<lang>.json` and pick it by locale (English only for
 now). Recents: `Preferences.recentReactions` (`RecentReactions`, 16, newest first), fed through the
 picker's `RecentEmojiProvider`. The grid shrinks to the space above the keyboard (landscape).
+Checked on the S23+ with 2.15.0 (2026-12-24).
 
 - **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
   because a sent message only records its recipient; before this a reaction you typed by hand was

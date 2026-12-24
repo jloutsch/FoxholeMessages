@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.RecyclerView
 import dev.octoshrimpy.quik.databinding.ReactionPopupBinding
@@ -61,6 +62,8 @@ class ReactionPopup(private val context: Context) {
         binding.selectTextDivider.visibility = if (showSelectText) View.VISIBLE else View.GONE
         binding.selectText.visibility = if (showSelectText) View.VISIBLE else View.GONE
         binding.selectText.setOnClickListener { dismiss(); onSelectText() }
+        // The icon (T with a cursor) can be unclear; a long-press names it. TooltipCompat also works below API 26.
+        TooltipCompat.setTooltipText(binding.selectText, binding.selectText.contentDescription)
         binding.saveDivider.visibility = if (showSave) View.VISIBLE else View.GONE
         binding.save.visibility = if (showSave) View.VISIBLE else View.GONE
         binding.save.setOnClickListener { dismiss(); onSave() }
