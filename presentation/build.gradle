@@ -141,6 +141,8 @@ dependencies {
     // androidx
     implementation "androidx.appcompat:appcompat:$androidx_appcompat_version"
     implementation "androidx.emoji2:emoji2-bundled:$androidx_emoji2_version"
+    // The ＋ reaction sheet's emoji grid, categories, skin tones and recents (#218)
+    implementation "androidx.emoji2:emoji2-emojipicker:$androidx_emoji2_version"
     implementation "androidx.constraintlayout:constraintlayout:$androidx_constraintlayout_version"
     // BackupPresenter reads the backup folder as a DocumentFile (it used to arrive through RxJava-era libraries)
     implementation "androidx.documentfile:documentfile:$androidx_documentfile_version"

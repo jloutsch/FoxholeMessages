@@ -68,11 +68,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.SeekBar
-import android.view.WindowManager
-import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.Toast
-import dev.octoshrimpy.quik.util.ReactionText
 import androidx.appcompat.app.AlertDialog
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.ActivityCompat
@@ -173,6 +169,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
     override val reactionSelectedIntent = events<Pair<Long, String>>()
     private val reactionPopup by lazy { ReactionPopup(this) }
     private var reactionMessageId: Long? = null
+    private var emojiSheet: EmojiSheet? = null
     override val queryChangedIntent by lazy { binding.toolbarSearch.textChanges() }
     override val speechRecogniserIntent by lazy { binding.speechToTextIcon.clicks() }
     override val shadeIntent by lazy { binding.shadeBackground.clicks() }
@@ -538,33 +535,15 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         clearSelection()
     }
 
-    /** The row's ＋: any emoji, typed with the keyboard */
+    /** The row's ＋: any emoji, searched by name or picked from Android's emoji picker (#218) */
     private fun askForAnyEmoji(messageId: Long) {
-        val input = EditText(this).apply {
-            setHint(R.string.reaction_more_hint)
-            isSingleLine = true
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.reaction_more_title)
-            .setView(FrameLayout(this).apply {
-                val margin = (24 * resources.displayMetrics.density).toInt()
-                setPadding(margin, 0, margin, 0)
-                addView(input)
-            })
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val emoji = ReactionText.firstEmoji(input.text.toString().trim())
-                if (emoji == null) Toast.makeText(this, R.string.reaction_not_emoji, Toast.LENGTH_SHORT).show()
-                else sendReaction(messageId, emoji)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        dialog.show()
-        input.requestFocus()
+        emojiSheet?.dismiss()
+        emojiSheet = EmojiSheet(this, this, prefs) { emoji -> sendReaction(messageId, emoji) }.also { it.show() }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        emojiSheet?.dismiss()
         emojiRedraw?.let { EmojiCompat.get().unregisterInitCallback(it) }
 
         // stop any playing audio

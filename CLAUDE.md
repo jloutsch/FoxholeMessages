@@ -1568,6 +1568,17 @@ responding; screenshots don't. Tapping an emoji sends the iPhone text form (`Rea
 `Reacted 🎉 to “…”`, `Loved an image`; quotes over 100 characters cut to 99 + `…`) through
 `SendReaction`, with no signature and no send delay. Design and plan: `docs/superpowers/`.
 
+**＋ opens an emoji sheet (#218):** a search box over `androidx.emoji2:emoji2-emojipicker` (keep its
+version equal to `emoji2-bundled`'s). Typing searches English names and keywords (`EmojiSearch`, data
+module): every word typed must match; the exact name first, then a whole word of the name, the start of
+one, then keywords, shorter names first; a pasted emoji is its own result. The sheet can't be dragged
+(`isDraggable = false`): it took the picker grid's vertical drags, so the grid couldn't scroll. The data is
+`data/src/main/assets/emoji/search-en.json`, made by `scripts/emoji/build_search_data.py` from Unicode's
+Emoji 15.0 list and CLDR 43 (what `emoji2-bundled` 1.4.0 draws); rerun it with newer versions when
+emoji2 is upgraded. Other languages: add `search-<lang>.json` and pick it by locale (English only for
+now). Recents: `Preferences.recentReactions` (`RecentReactions`, 16, newest first), fed through the
+picker's `RecentEmojiProvider`. The grid shrinks to the space above the keyboard (landscape).
+
 - **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
   because a sent message only records its recipient; before this a reaction you typed by hand was
   credited to the other person and replaced their reaction. Not blank: incoming MMS often have a

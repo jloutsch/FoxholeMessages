@@ -155,8 +155,8 @@
     <string name="compose_details_title">Message details</string>
     <string name="compose_reactions_title">Reactions</string>
     <string name="reaction_more_title">React with any emoji</string>
-    <string name="reaction_more_hint">Emoji</string>
-    <string name="reaction_not_emoji">That isn\'t an emoji</string>
+    <string name="reaction_search_hint">Search emoji</string>
+    <string name="reaction_no_results">No emoji found</string>
     <string name="reaction_save">Save</string>
     <string name="reaction_select_text">Select text</string>
     <string name="reactions_you">You</string>
