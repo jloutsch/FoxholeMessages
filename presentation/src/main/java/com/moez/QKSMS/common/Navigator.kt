@@ -19,6 +19,7 @@
 package dev.octoshrimpy.quik.common
 
 import dev.octoshrimpy.quik.common.util.InternalIntent
+import dev.octoshrimpy.quik.common.util.SharedLinks
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -171,6 +172,8 @@ class Navigator @Inject constructor(
     }
 
     fun shareFile(uri: Uri, mimeType: String) {
+        // Lets the link back in if this app is picked in the share sheet (#215)
+        SharedLinks.remember(uri)
         val intent = Intent(Intent.ACTION_SEND)
                 .setType(mimeType.lowercase())
                 .putExtra(Intent.EXTRA_STREAM, uri)
