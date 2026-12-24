@@ -1570,7 +1570,9 @@ responding; screenshots don't. Tapping an emoji sends the iPhone text form (`Rea
 
 **＋ opens an emoji sheet (#218):** a search box over `androidx.emoji2:emoji2-emojipicker` (keep its
 version equal to `emoji2-bundled`'s). Typing searches English names and keywords (`EmojiSearch`, data
-module): word starts first, then inside words; a pasted emoji is its own result. The data is
+module): every word typed must match; the exact name first, then a whole word of the name, the start of
+one, then keywords, shorter names first; a pasted emoji is its own result. The sheet can't be dragged
+(`isDraggable = false`): it took the picker grid's vertical drags, so the grid couldn't scroll. The data is
 `data/src/main/assets/emoji/search-en.json`, made by `scripts/emoji/build_search_data.py` from Unicode's
 Emoji 15.0 list and CLDR 43 (what `emoji2-bundled` 1.4.0 draws); rerun it with newer versions when
 emoji2 is upgraded. Other languages: add `search-<lang>.json` and pick it by locale (English only for

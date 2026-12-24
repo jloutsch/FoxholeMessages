@@ -55,13 +55,17 @@ class EmojiSheet(
         binding.results.adapter = results
         binding.search.doAfterTextChanged { update() }
         binding.search.setOnEditorActionListener { _, _, _ ->
-            results.first()?.let { pick(it, recordRecent = true) }
+            // The adapter's list is diffed in the background and can still hold the previous query's results
+            search?.search(binding.search.text?.toString().orEmpty())?.firstOrNull()?.let { pick(it.emoji, recordRecent = true) }
             true
         }
 
         dialog.setContentView(binding.root)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
+        // The sheet takes vertical drags from the picker's category row, so the emoji grid couldn't scroll (#218 QA).
+        // Back and a tap outside still close it.
+        dialog.behavior.isDraggable = false
         dialog.window?.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.show()
@@ -122,8 +126,6 @@ class EmojiSheet(
         ListAdapter<EmojiSearch.Entry, ResultsAdapter.Holder>(SAME_EMOJI) {
 
         class Holder(val view: AppCompatTextView) : RecyclerView.ViewHolder(view)
-
-        fun first(): String? = currentList.firstOrNull()?.emoji
 
         fun submit(newItems: List<EmojiSearch.Entry>) = submitList(newItems)
 

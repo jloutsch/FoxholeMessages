@@ -73,4 +73,26 @@ class EmojiSearchTest {
             assertFalse(entry.name.isBlank())
         }
     }
+
+    // Found in QA: exact and whole-word matches used to sit behind longer names (❤️ was 17th for "heart")
+    @Test
+    fun exactAndWholeWordMatchesComeFirst() {
+        assertEquals("🔥", emoji("fire").first())
+        assertEquals("☀️", emoji("sun").first())
+        assertEquals("👀", emoji("eyes").first())
+        assertEquals("👌", emoji("ok").first())
+        assertEquals("❤️", emoji("heart").first())
+        assertTrue(emoji("check").take(3).containsAll(listOf("✅", "☑️", "✔️")))
+    }
+
+    // Found in QA: any query of two words found nothing unless typed exactly as the name
+    @Test
+    fun everyWordOfTheQueryMustMatch() {
+        assertTrue(emoji("heart eyes").contains("😍"))
+        assertEquals("🇩🇪", emoji("flag germany").first())
+        assertTrue(emoji("germany flag").contains("🇩🇪"))
+        assertEquals("👍", emoji("thumbs-up").first())
+        assertEquals("❤️", emoji("red heart").first())
+        assertTrue(emoji("heart zzzz").isEmpty())
+    }
 }

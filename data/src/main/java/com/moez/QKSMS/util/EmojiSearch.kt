@@ -16,26 +16,50 @@ class EmojiSearch(val entries: List<Entry>) {
 
     private val byEmoji = entries.associateBy { it.emoji.replace(VS16, "") }
 
+    // Lowercased and split once, not on every keystroke
+    private class Indexed(val entry: Entry, val name: String, val nameWords: List<String>, val keywords: List<String>, val keywordWords: List<String>)
+
+    private val indexed = entries.map { entry ->
+        val name = entry.name.lowercase()
+        val keywords = entry.keywords.map { it.lowercase() }
+        Indexed(entry, name, words(name), keywords, keywords.flatMap(::words))
+    }
+
     /**
-     * Matches for [query], best first: entries where a word of the name or a keyword starts with it,
-     * then those where it appears inside the name or a keyword, each in Unicode's order. A query that
-     * is itself one emoji returns just that emoji, so pasting one still works.
+     * Matches for [query], best first. Every word of the query must match a word of the name or a keyword.
+     * Ranked by the weakest word's match: the whole name, a word of the name, the start of one, a keyword
+     * or a word of one, the start of a keyword word, then anywhere inside; shorter names first
+     * within a rank, then Unicode's order. A query that is itself one emoji returns just that emoji, so
+     * pasting one still works.
      */
     fun search(query: String): List<Entry> {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return emptyList()
         if (ReactionText.firstEmoji(q) == q) return listOf(byEmoji[q.replace(VS16, "")]?.takeIf { it.emoji == q } ?: Entry(q, "", emptyList()))
 
-        val wordStart = mutableListOf<Entry>()
-        val inside = mutableListOf<Entry>()
-        for (entry in entries) {
-            val texts = listOf(entry.name.lowercase()) + entry.keywords.map { it.lowercase() }
-            when {
-                texts.any { text -> text.startsWith(q) || text.split(*SEPARATORS).any { it.startsWith(q) } } -> wordStart += entry
-                texts.any { it.contains(q) } -> inside += entry
+        val words = words(q).ifEmpty { return emptyList() }
+        return indexed
+            .mapNotNull { item -> rank(item, q, words)?.let { item to it } }
+            .sortedWith(compareBy({ it.second }, { it.first.name.length }))
+            .map { it.first.entry }
+    }
+
+    /** 0 (best) to 5, or null if a word of the query matches nothing. */
+    private fun rank(item: Indexed, query: String, words: List<String>): Int? {
+        if (item.name == query) return 0
+        var weakest = 1
+        for (word in words) {
+            val rank = when {
+                word in item.nameWords -> 1
+                item.nameWords.any { it.startsWith(word) } -> 2
+                word in item.keywords || word in item.keywordWords -> 3
+                item.keywordWords.any { it.startsWith(word) } -> 4
+                item.name.contains(word) || item.keywords.any { it.contains(word) } -> 5
+                else -> return null
             }
+            weakest = maxOf(weakest, rank)
         }
-        return wordStart + inside
+        return weakest
     }
 
     /** The English name of [emoji], for TalkBack; null if it isn't in the list. */
@@ -43,7 +67,9 @@ class EmojiSearch(val entries: List<Entry>) {
 
     companion object {
         private const val VS16 = "\uFE0F"
-        private val SEPARATORS = charArrayOf(' ', '-', ':', ',')
+        private val SEPARATORS = charArrayOf(' ', '-', ':', ',', '(', ')', '.', '’', '“', '”')
+
+        private fun words(text: String): List<String> = text.split(*SEPARATORS).filter { it.isNotEmpty() }
 
         fun parse(json: String): EmojiSearch {
             val type = Types.newParameterizedType(List::class.java, Types.newParameterizedType(List::class.java, Any::class.java))
