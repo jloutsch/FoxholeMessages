@@ -1,0 +1,6 @@
+What's new in 2.15.0:
+- Search emoji by name when reacting with +, or browse by category with skin tones and recently used.
+- A Select text button selects a message's whole text for copying.
+- Attaching a photo uses Android's photo picker; other pickers can remember your app choice.
+- A picture shared from a conversation back into Foxhole is attached instead of disappearing.
+- "What's new" shows once on tablets and unfolded phones.

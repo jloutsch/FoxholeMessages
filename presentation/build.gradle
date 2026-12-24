@@ -27,8 +27,8 @@ android {
         applicationId 'com.foxhole.messages'
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 2291
-        versionName '2.14.1'
+        versionCode 2292
+        versionName '2.15.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
