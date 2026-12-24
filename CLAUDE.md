@@ -1955,6 +1955,11 @@ Fixed in the same pass:
   the user still sees the picture and must press Send. Compose's `mode`/`scheduleDateTime` extras
   are honoured only on internal intents; `threadId` isn't, because notifications and shortcuts
   made before a process restart carry an old token.
+- **Attach pickers (#214):** "Attach a photo" uses Android's photo picker (`PickMultipleVisualMedia`,
+  images only, as before; GIFs included), which asks no "which app?" question. Camera, contact and
+  "Attach any file" launch their intents without `createChooser`, so Android can remember the app;
+  a chooser never offers Always / Just once. Picker links are read when the message is sent (the
+  parts are copied then), so no persistable grant is taken.
 - **Failed MMS downloads retry** after 1, 10 and 60 minutes once online (`MmsDownloadRetryWorker`).
   Not device-verified: needs a real failed picture download.
 - **Scheduled messages**: overdue ones are sent once (no alarm), and exact alarms fall back to
