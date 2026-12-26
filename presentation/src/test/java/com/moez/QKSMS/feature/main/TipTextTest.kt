@@ -44,10 +44,21 @@ class TipTextTest {
         assertEquals("Swipe a conversation right to archive.", TipText.swipes(context, SWIPE_ACTION_ARCHIVE, SWIPE_ACTION_NONE))
     }
 
-    // 39 translations list only 7 actions (no Speak): no tip rather than a crash on every inbox open
+    // The tip sentences aren't translated yet, so the action names stay English too, not "archivieren"
     @Test
     @Config(qualifiers = "de")
-    fun noTipWhenTheActionHasNoLabelInThisLanguage() {
-        assertNull(TipText.swipes(context, SWIPE_ACTION_SPEAK, SWIPE_ACTION_NONE))
+    fun actionNamesMatchTheSentencesLanguage() {
+        assertEquals(
+            "Swipe a conversation left or right to archive.",
+            TipText.swipes(context, SWIPE_ACTION_ARCHIVE, SWIPE_ACTION_ARCHIVE),
+        )
+        // 39 translations list only 7 actions (no Speak); the English list has it, so no crash and no gap
+        assertEquals("Swipe a conversation right to speak.", TipText.swipes(context, SWIPE_ACTION_SPEAK, SWIPE_ACTION_NONE))
+    }
+
+    // A label missing from the language the sentence is in: no tip rather than a crash on every inbox open
+    @Test
+    fun noTipWhenTheActionHasNoLabel() {
+        assertNull(TipText.swipes(context, 99, SWIPE_ACTION_NONE))
     }
 }
