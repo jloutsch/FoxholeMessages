@@ -122,6 +122,10 @@ class MainViewModel @Inject constructor(
 
     // "What's new" after an update, until its box is closed
     private var changelogChecked = false
+
+    // An inbox tip was closed during this visit, so the next one waits for another visit (#223). Kept here, not in
+    // the activity: a wide screen recreates the inbox about a second after a cold start.
+    var tipClosedThisVisit = false
     private val pendingChangelog = MutableStateFlow<ChangelogManager.CumulativeChangelog?>(null)
 
     // Released when the ViewModel is cleared, as under RxJava
