@@ -11,8 +11,8 @@ class FeatureTipsTest {
 
     private fun conversation(
         seen: Set<String> = emptySet(), hasMessages: Boolean = true, editing: Boolean = false,
-        selecting: Boolean = false, inBubble: Boolean = false, canReply: Boolean = true,
-    ) = FeatureTips.forConversation(seen, hasMessages, editing, selecting, inBubble, canReply)
+        selecting: Boolean = false, inBubble: Boolean = false, canReply: Boolean = true, cramped: Boolean = false,
+    ) = FeatureTips.forConversation(seen, hasMessages, editing, selecting, inBubble, canReply, cramped)
 
     private fun inbox(
         seen: Set<String> = emptySet(), onInbox: Boolean = true, hintShowing: Boolean = false,
@@ -40,6 +40,12 @@ class FeatureTipsTest {
     @Test
     fun noConversationTipWhenTheThreadCantBeRepliedTo() {
         assertNull(conversation(canReply = false))
+    }
+
+    // Landscape with the keyboard open: the card would leave almost no room for the messages
+    @Test
+    fun noConversationTipWhileCramped() {
+        assertNull(conversation(cramped = true))
     }
 
     @Test

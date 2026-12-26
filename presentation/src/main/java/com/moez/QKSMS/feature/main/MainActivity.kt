@@ -64,6 +64,7 @@ import dev.octoshrimpy.quik.common.util.extensions.setBackgroundTint
 import dev.octoshrimpy.quik.common.util.extensions.setTint
 import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import dev.octoshrimpy.quik.common.widget.TextInputDialog
+import dev.octoshrimpy.quik.common.widget.TipCard
 import dev.octoshrimpy.quik.feature.blocking.BlockingDialog
 import dev.octoshrimpy.quik.databinding.MainActivityBinding
 import dev.octoshrimpy.quik.databinding.MainPermissionHintBinding
@@ -339,14 +340,10 @@ class MainActivity : QkThemedActivity(), MainView {
             FeatureTip.INBOX_SWIPES -> TipText.swipes(this, swipeRight, swipeLeft)
             else -> getString(R.string.tip_message_tabs)
         }
-        binding.tip.root.isVisible = text != null
-        if (tip == null || text == null) return
-        binding.tip.tipMessage.text = text
-        binding.tip.tipDismiss.setOnClickListener {
-            // Saved before hiding, so a recreated inbox can't show it again
+        if (tip == null || text == null) return TipCard.hide(binding.tip)
+        TipCard.show(binding.tip, text) {
             prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
             viewModel.tipClosedThisVisit = true
-            binding.tip.root.isVisible = false
         }
     }
 
