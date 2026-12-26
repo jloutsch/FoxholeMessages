@@ -40,7 +40,11 @@ data class MainState(
     // along in tabData with the category tabs.
     val starredMessages: List<Message>? = null,
     val tabUnreadCounts: Map<Tab, Long> = emptyMap()
-)
+) {
+    /** The default-SMS/permission hint at the bottom of the inbox; one-time tips wait for it (#223) */
+    val permissionHintShowing: Boolean
+        get() = !defaultSms || !smsPermission || !contactPermission || !notificationPermission
+}
 
 sealed class MainPage
 

@@ -1,5 +1,6 @@
 package dev.octoshrimpy.quik.feature.main
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -32,6 +33,8 @@ object TipText {
      * The phone's language once the tips are translated into it; English until then, so the action names (which
      * most languages translate) match the English sentence around them.
      */
+    // English is the unqualified values/ folder, which every install has, even when Play splits out the languages
+    @SuppressLint("AppBundleLocaleChanges")
     private fun sentenceLanguage(context: Context): Resources {
         val english = context.createConfigurationContext(
             Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }

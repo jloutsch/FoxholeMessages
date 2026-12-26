@@ -328,8 +328,7 @@ class MainActivity : QkThemedActivity(), MainView {
         val tip = FeatureTips.forInbox(
             seen = prefs.tipsSeen.get(),
             onInbox = state.page is Inbox,
-            hintShowing = !state.defaultSms || !state.smsPermission || !state.contactPermission ||
-                    !state.notificationPermission,
+            hintShowing = state.permissionHintShowing,
             selecting = (state.page as? Inbox)?.selected?.let { it > 0 } == true,
             closedThisVisit = viewModel.tipClosedThisVisit,
             swipeRight = swipeRight,
@@ -473,10 +472,7 @@ class MainActivity : QkThemedActivity(), MainView {
         when (state.syncing) {
             is SyncRepository.SyncProgress.Idle -> {
                 syncingBinding.root.isVisible = false
-                snackbarBinding.root.isVisible = (!state.defaultSms ||
-                        !state.smsPermission ||
-                        !state.contactPermission ||
-                        !state.notificationPermission)
+                snackbarBinding.root.isVisible = state.permissionHintShowing
             }
 
             is SyncRepository.SyncProgress.Running -> {

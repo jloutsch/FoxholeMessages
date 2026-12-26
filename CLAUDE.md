@@ -1589,7 +1589,11 @@ Swipe actions (no swipe tip when both are off). `FeatureTips` (domain) picks the
 `Preferences.tipsSeen` (`fh_tipsSeen`), not the database, so syncs and restores don't bring them back. The permission
 hint always comes first. "A later visit" means a new `MainViewModel` (the flag lives there because a wide screen
 rebuilds the inbox after a cold start). Settings → **Show tips again** clears the list; the inbox redraws its tip in
-`onResume`, because returning from Settings changes no state. Design and plan: `docs/superpowers/`.
+`onResume`, because returning from Settings changes no state. `TipCard` shows the card on both screens (TalkBack
+announces it by its pane title "Tip" and reads "Got it" as a button). The conversation card hides in landscape while
+the keyboard is open, and in no-reply threads. The swipe tip takes the action names from the tip's own language: English
+until the tip strings are translated, so it never mixes ("archivieren") or hits the 7-item translated lists that lack
+Speak. Design and plan: `docs/superpowers/`.
 
 - **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
   because a sent message only records its recipient; before this a reaction you typed by hand was
