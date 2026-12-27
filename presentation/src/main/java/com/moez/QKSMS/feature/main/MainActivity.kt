@@ -64,6 +64,7 @@ import dev.octoshrimpy.quik.common.util.extensions.setBackgroundTint
 import dev.octoshrimpy.quik.common.util.extensions.setTint
 import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import dev.octoshrimpy.quik.common.widget.TextInputDialog
+import dev.octoshrimpy.quik.common.widget.TipCard
 import dev.octoshrimpy.quik.feature.blocking.BlockingDialog
 import dev.octoshrimpy.quik.databinding.MainActivityBinding
 import dev.octoshrimpy.quik.databinding.MainPermissionHintBinding
@@ -79,6 +80,8 @@ import dev.octoshrimpy.quik.feature.conversations.displayName
 import dev.octoshrimpy.quik.feature.conversations.moveToChoices
 import dev.octoshrimpy.quik.manager.ChangelogManager
 import dev.octoshrimpy.quik.repository.SyncRepository
+import dev.octoshrimpy.quik.util.FeatureTip
+import dev.octoshrimpy.quik.util.FeatureTips
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -315,6 +318,34 @@ class MainActivity : QkThemedActivity(), MainView {
         onNewIntentIntent.tryEmit(intent)
     }
 
+    // One-time inbox tips (#223): the tabs, then on a later visit the swipes. The permission hint always comes first.
+    private var tipState: MainState? = null
+
+    private fun renderTip(state: MainState) {
+        tipState = state
+        val swipeRight = prefs.swipeRight.get()
+        val swipeLeft = prefs.swipeLeft.get()
+        val tip = FeatureTips.forInbox(
+            seen = prefs.tipsSeen.get(),
+            onInbox = state.page is Inbox,
+            hintShowing = state.permissionHintShowing,
+            selecting = (state.page as? Inbox)?.selected?.let { it > 0 } == true,
+            closedThisVisit = viewModel.tipClosedThisVisit,
+            swipeRight = swipeRight,
+            swipeLeft = swipeLeft,
+        )
+        val text = when (tip) {
+            null -> null
+            FeatureTip.INBOX_SWIPES -> TipText.swipes(this, swipeRight, swipeLeft)
+            else -> getString(R.string.tip_message_tabs)
+        }
+        if (tip == null || text == null) return TipCard.hide(binding.tip)
+        TipCard.show(binding.tip, text) {
+            prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
+            viewModel.tipClosedThisVisit = true
+        }
+    }
+
     override fun render(state: MainState) {
         if (state.hasError) {
             finish()
@@ -441,10 +472,7 @@ class MainActivity : QkThemedActivity(), MainView {
         when (state.syncing) {
             is SyncRepository.SyncProgress.Idle -> {
                 syncingBinding.root.isVisible = false
-                snackbarBinding.root.isVisible = (!state.defaultSms ||
-                        !state.smsPermission ||
-                        !state.contactPermission ||
-                        !state.notificationPermission)
+                snackbarBinding.root.isVisible = state.permissionHintShowing
             }
 
             is SyncRepository.SyncProgress.Running -> {
@@ -470,6 +498,8 @@ class MainActivity : QkThemedActivity(), MainView {
                 snackbarBinding.root.isVisible = false
             }
         }
+
+        renderTip(state)
 
         when {
             !state.defaultSms -> {
@@ -498,8 +528,11 @@ class MainActivity : QkThemedActivity(), MainView {
         }
     }
 
-    override fun onResume() =
-        super.onResume().also { activityResumedIntent.tryEmit(true) }
+    override fun onResume() = super.onResume().also {
+        activityResumedIntent.tryEmit(true)
+        // Settings → Show tips again changes no state, so redraw the tip on the way back
+        tipState?.let(::renderTip)
+    }
 
     override fun onPause() =
         super.onPause().also { activityResumedIntent.tryEmit(false) }

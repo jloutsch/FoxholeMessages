@@ -167,6 +167,8 @@ class Preferences @Inject constructor(
     val otpRetentionDays = store.getInteger("fh_otpRetentionDays", OTP_RETENTION_NEVER)
     // Emoji last sent from the ＋ reaction sheet, one per line, newest first (RecentReactions, #218)
     val recentReactions = store.getString("fh_recentReactions", "")
+    // One-time tips already closed (FeatureTips, #223); Settings → Show tips again clears it
+    val tipsSeen = store.getStringSet("fh_tipsSeen", emptySet())
     // How large a one-time code is drawn in its notification; Off keeps the normal notification
     val otpNotificationSize = store.getInteger("fh_otpNotificationSize", OTP_NOTIFICATION_LARGE)
     // The last code message copied to the clipboard on arrival, so a rebuilt notification doesn't

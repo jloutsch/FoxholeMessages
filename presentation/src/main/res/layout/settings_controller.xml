@@ -251,6 +251,14 @@
             app:summary="@string/settings_sync_summary"
             app:title="@string/settings_sync_title" />
 
+        <dev.octoshrimpy.quik.common.widget.PreferenceView
+            android:id="@+id/showTips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:icon="@drawable/ic_info_black_24dp"
+            app:summary="@string/settings_show_tips_summary"
+            app:title="@string/settings_show_tips_title" />
+
         <ProgressBar
             android:id="@+id/syncingProgress"
             style="@style/Widget.AppCompat.ProgressBar.Horizontal"

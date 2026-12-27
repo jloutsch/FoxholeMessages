@@ -1579,7 +1579,21 @@ Emoji 15.0 list and CLDR 43 (what `emoji2-bundled` 1.4.0 draws); rerun it with n
 emoji2 is upgraded. Other languages: add `search-<lang>.json` and pick it by locale (English only for
 now). Recents: `Preferences.recentReactions` (`RecentReactions`, 16, newest first), fed through the
 picker's `RecentEmojiProvider`. The grid shrinks to the space above the keyboard (landscape).
-Checked on the S23+ with 2.15.0 (2026-12-24).
+Checked on the S23+ with 2.15.0 (2026-12-24). The Select text icon with its tooltip, and About → What's new, were
+checked there with 2.16.0.
+
+**One-time tips (#223):** a card (`tip_card.xml`) teaches what's only reachable by long-press or swipe: in a
+conversation, long-press a message (above the message box; not in a bubble, the new-message screen or while
+selecting); in the inbox, the tabs and Move to, then on a later visit what the swipes do, worded from Settings →
+Swipe actions (no swipe tip when both are off). `FeatureTips` (domain) picks the tip; closed tips are kept in
+`Preferences.tipsSeen` (`fh_tipsSeen`), not the database, so syncs and restores don't bring them back. The permission
+hint always comes first. "A later visit" means a new `MainViewModel` (the flag lives there because a wide screen
+rebuilds the inbox after a cold start). Settings → **Show tips again** clears the list; the inbox redraws its tip in
+`onResume`, because returning from Settings changes no state. `TipCard` shows the card on both screens (TalkBack
+announces it by its pane title "Tip" and reads "Got it" as a button). The conversation card hides in landscape while
+the keyboard is open, and in no-reply threads. The swipe tip takes the action names from the tip's own language: English
+until the tip strings are translated, so it never mixes ("archivieren") or hits the 7-item translated lists that lack
+Speak. Design and plan: `docs/superpowers/`.
 
 - **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
   because a sent message only records its recipient; before this a reaction you typed by hand was

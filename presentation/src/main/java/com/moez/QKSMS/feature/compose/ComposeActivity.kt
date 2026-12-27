@@ -49,6 +49,7 @@ import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -72,6 +73,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -94,12 +97,14 @@ import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import dev.octoshrimpy.quik.common.util.extensions.showKeyboard
 import dev.octoshrimpy.quik.common.widget.MicInputCloudView
 import dev.octoshrimpy.quik.common.widget.QkContextMenuRecyclerView
+import dev.octoshrimpy.quik.common.widget.TipCard
 import dev.octoshrimpy.quik.extensions.isAudio
 import dev.octoshrimpy.quik.feature.compose.editing.ChipsAdapter
 import dev.octoshrimpy.quik.feature.contacts.ContactsActivity
 import dev.octoshrimpy.quik.model.Attachment
 import dev.octoshrimpy.quik.model.MmsPart
 import dev.octoshrimpy.quik.model.Recipient
+import dev.octoshrimpy.quik.util.FeatureTips
 import dev.octoshrimpy.quik.util.tryOrNull
 import dev.octoshrimpy.quik.databinding.ComposeActivityBinding
 import java.text.SimpleDateFormat
@@ -257,6 +262,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         super.onCreate(savedInstanceState)
         binding = ComposeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        watchRoomForTip()
         onBack {
             val inbox = ShownInbox.current as? MainActivity
             val splitWithInbox = inbox != null && ActivityEmbeddingController.getInstance(this).isActivityEmbedded(this)
@@ -571,6 +577,39 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         finish()
     }
 
+    // One-time tip above the message box (#223). Reads one preference; cheap enough for every render.
+    private var tipState: ComposeState? = null
+    private var tipCramped = false
+
+    // Landscape with the keyboard open leaves too little room for the card; redraw the tip when that changes
+    private fun watchRoomForTip() {
+        binding.root.viewTreeObserver.addOnGlobalLayoutListener {
+            val cramped = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+                    ViewCompat.getRootWindowInsets(binding.root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            if (cramped != tipCramped) {
+                tipCramped = cramped
+                tipState?.let(::renderTip)
+            }
+        }
+    }
+
+    private fun renderTip(state: ComposeState) {
+        tipState = state
+        val tip = FeatureTips.forConversation(
+            seen = prefs.tipsSeen.get(),
+            hasMessages = state.messages?.second?.isNotEmpty() == true,
+            editing = state.editingMode,
+            selecting = state.selectedMessages > 0,
+            inBubble = this is BubbleActivity,
+            canReply = state.validRecipientNumbers > 0,
+            cramped = tipCramped,
+        )
+        if (tip == null) return TipCard.hide(binding.tip)
+        TipCard.show(binding.tip, getString(R.string.tip_message_long_press)) {
+            prefs.tipsSeen.set(FeatureTips.seen(prefs.tipsSeen.get(), tip))
+        }
+    }
+
     override fun render(state: ComposeState) {
         if (state.hasError) {
             threadGone()
@@ -578,6 +617,7 @@ open class ComposeActivity : QkThemedActivity(), ComposeView {
         }
 
         threadId.value = state.threadId
+        renderTip(state)
 
         title = when {
             state.selectedMessages > 0 -> getString(R.string.compose_title_selected, state.selectedMessages)
