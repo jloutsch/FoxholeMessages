@@ -1,5 +1,15 @@
 [
   {
+    "versionCode": 2294,
+    "versionName": "2.17.0",
+    "added": [
+      "One-time tips show what's only reachable by long-press or swipe: long-pressing a message, moving a conversation to another tab, and what your swipes do",
+      "Settings → Show tips again brings the tips back"
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
     "versionCode": 2293,
     "versionName": "2.16.0",
     "added": [
