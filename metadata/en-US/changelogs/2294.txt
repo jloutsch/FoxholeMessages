@@ -1,0 +1,3 @@
+What's new in 2.17.0:
+- One-time tips show what's only reachable by long-press or swipe: long-pressing a message, moving a conversation to another tab, and what your swipes do.
+- Settings > Show tips again brings them back.
