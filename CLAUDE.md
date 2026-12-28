@@ -1593,7 +1593,8 @@ rebuilds the inbox after a cold start). Settings → **Show tips again** clears 
 announces it by its pane title "Tip" and reads "Got it" as a button). The conversation card hides in landscape while
 the keyboard is open, and in no-reply threads. The swipe tip takes the action names from the tip's own language: English
 until the tip strings are translated, so it never mixes ("archivieren") or hits the 7-item translated lists that lack
-Speak. Design and plan: `docs/superpowers/`.
+Speak. Design and plan: `docs/superpowers/`. Checked on the S23+ with 2.17.0 (2026-12-27): the tabs tip, the swipe tip on the next
+visit, the conversation tip and Show tips again.
 
 - **Your reactions are stored with `senderAddress = EmojiReactionRepository.ME`** (`"foxhole:you"`),
   because a sent message only records its recipient; before this a reaction you typed by hand was
